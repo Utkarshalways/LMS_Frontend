@@ -1,0 +1,87 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { useParams, useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
+
+export default function AttemptTest() {
+  const { testId } = useParams();
+  const navigate = useNavigate();
+  const [test, setTest] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [error, setError] = useState("");
+
+  console.log(testId);
+  
+  useEffect(() => {
+  const token = localStorage.getItem("token"); // Adjust key as needed
+  axios.get(`${API_BASE_URL}/api/tests/${testId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(res => setTest(res.data))
+    .catch(err => {
+      console.error("API Error:", err);
+      if (err.response) {
+        if (err.response.status === 404 || err.response.status === 401) {
+          navigate("/login");
+        } else {
+          setError(`Error: ${err.response.status} - ${err.response.statusText}`);
+        }
+      } else {
+        setError("Network error or server is down");
+      }
+    });
+}, [testId, navigate]);
+
+  // ... rest of your component
+  
+  if (error) return <div className="text-center pt-20 text-red-500">{error}</div>;
+  if (!test) return <div className="text-center pt-20">Loading...</div>;
+
+  const handleChange = (qId, optionId) => setAnswers(prev => ({ ...prev, [qId]: optionId }));
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const attemptPayload = {
+      userId: "user1",
+      answers: Object.entries(answers).map(([questionId, optionId]) => ({
+        questionId: parseInt(questionId),
+        optionId
+      }))
+    };
+    axios.post(`${API_BASE_URL}/api/tests/${testId}/attempt`, attemptPayload)
+      .then(res => navigate(`/result/${res.data.testAttemptId}?score=${res.data.score}`));
+  };
+
+ 
+  return (
+
+    <form onSubmit={handleSubmit} className="max-w-xl mx-auto  bg-white p-6 rounded shadow">
+      <h2 className="text-xl font-bold mb-6">{test.title}</h2>
+      {test.testQuestions.map(q => (
+        <div key={q.question.questionId} className="mb-6">
+          <div className="mb-2 text-lg">{q.question.text}</div>
+          <div className="space-y-2">
+            {q.question.options.map(option =>
+              <label key={option.optionId} className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  name={q.question.questionId}
+                  value={option.optionId}
+                  checked={answers[q.question.questionId] === option.optionId}
+                  onChange={() => handleChange(q.question.questionId, option.optionId)}
+                  className="form-radio text-blue-500"
+                />
+                <span>{option.text}</span>
+              </label>
+            )}
+          </div>
+        </div>
+      ))}
+      <button type="submit" className="w-full bg-green-500 text-white py-2 rounded font-bold hover:bg-green-600 transition">
+        Submit
+      </button>
+    </form>
+  );
+}
