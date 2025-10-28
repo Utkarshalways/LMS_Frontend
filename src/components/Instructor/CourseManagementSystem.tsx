@@ -186,19 +186,6 @@ export default function CourseManagementPage() {
         ))}
       </ul>
 
-      <h2 className="text-xl font-semibold mb-2">Assignments</h2>
-      <ul className="mb-8">
-        {course.assignments.map(a => (
-          <li key={a.assignmentId} className="mb-2 flex items-center">
-            <span className="font-medium">{a.title}</span>
-            <button
-              className="ml-4 px-3 py-1 bg-blue-600 text-white rounded"
-              onClick={() => navigate(`/assignments/${a.assignmentId}/edit`)}
-            >Edit</button>
-          </li>
-        ))}
-      </ul>
-
       <h2 className="text-xl font-semibold mb-2">Tests</h2>
       <ul className="mb-8">
         {course.tests.map(t => (

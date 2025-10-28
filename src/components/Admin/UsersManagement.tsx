@@ -40,29 +40,30 @@ export default function UsersManagement() {
     if (!allowed) return;
     setLoading(true);
     setError("");
-    axios.get(`${API_BASE_URL}/api/auth/all-users`, {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-    .then(async res => {
-      let loadedUsers: User[] = res.data;
-      // Fetch roles for each user in parallel
-      const details = await Promise.all(loadedUsers.map(async (u) => {
-        try {
-          const roleResult = await axios.get(
-            `${API_BASE_URL}/api/auth/users/${u.userId}/with-roles`,
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-          // If that endpoint returns { roles: [...] }
-          // If it returns the full user object with roles, pick u = roleResult.data
-          return { ...u, roles: roleResult.data.roles ?? [] };
-        } catch {
-          return { ...u, roles: [] };
-        }
-      }));
-      setUsers(details);
-    })
-    .catch(() => setError("Could not fetch users."))
-    .finally(() => setLoading(false));
+    axios
+      .get(`${API_BASE_URL}/api/auth/all-users`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then(async (res) => {
+        let loadedUsers: User[] = res.data;
+        // Fetch roles for each user in parallel
+        const details = await Promise.all(
+          loadedUsers.map(async (u) => {
+            try {
+              const roleResult = await axios.get(
+                `${API_BASE_URL}/api/auth/users/${u.userId}/with-roles`,
+                { headers: { Authorization: `Bearer ${token}` } }
+              );
+              return { ...u, roles: roleResult.data.roles ?? [] };
+            } catch {
+              return { ...u, roles: [] };
+            }
+          })
+        );
+        setUsers(details);
+      })
+      .catch(() => setError("Could not fetch users."))
+      .finally(() => setLoading(false));
     // eslint-disable-next-line
   }, [allowed, actionMsg]); // reload when allowed changes, or after role update
 
@@ -77,12 +78,31 @@ export default function UsersManagement() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setActionMsg("User upgraded to instructor!");
-      // trigger reload via useEffect
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
         err?.response?.data ||
         "Could not promote user."
+      );
+    }
+  };
+
+  // Convert instructor to student
+  const handleConvertToStudent = async (userId: string) => {
+    setActionMsg("");
+    setError("");
+    try {
+      await axios.post(
+        `${API_BASE_URL}/api/auth/convert-to-student/${userId}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setActionMsg("Instructor converted to student!");
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+        err?.response?.data ||
+        "Could not convert user to student."
       );
     }
   };
@@ -96,7 +116,8 @@ export default function UsersManagement() {
     );
   }
 
-  if (allowed === null || loading) return <div className="text-center pt-20">Loading users...</div>;
+  if (allowed === null || loading)
+    return <div className="text-center pt-20">Loading users...</div>;
   if (error) {
     return (
       <section className="mb-10">
@@ -130,14 +151,23 @@ export default function UsersManagement() {
                 <td className="p-2">{u.roles?.length ? u.roles.join(", ") : <span className="text-gray-400">none</span>}</td>
                 <td className="p-2">
                   {/* Promote only if not already instructor or admin */}
-                  {!u.roles?.some(r => r === "admin" || r === "instructor") &&
+                  {!u.roles?.some(r => r === "admin" || r === "instructor") && (
                     <button
                       className="bg-green-600 text-white px-2 py-1 rounded mr-2"
                       onClick={() => handlePromote(u.userId)}
                     >
                       Make Instructor
                     </button>
-                  }
+                  )}
+                  {/* Convert to Student if user IS instructor */}
+                  {u.roles?.includes("instructor") && (
+                    <button
+                      className="bg-yellow-600 text-white px-2 py-1 rounded"
+                      onClick={() => handleConvertToStudent(u.userId)}
+                    >
+                      Convert to Student
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

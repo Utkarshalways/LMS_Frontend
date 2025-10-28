@@ -95,20 +95,7 @@ export default function CoursesPage() {
                 <span className="ml-2 text-neutral-400">None</span>
               )}
             </div>
-            <div className="mt-4">
-              <span className="font-bold">Assignments:</span>
-              {course.assignments.length ? (
-                <ul className="list-disc list-inside ml-4 mt-1">
-                  {course.assignments.map(assign => (
-                    <li key={assign.assignmentId}>
-                      {assign.title} <span className="text-sm text-neutral-500">– {assign.description}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="ml-2 text-neutral-400">None</span>
-              )}
-            </div>
+           
             <div className="mt-4">
               <span className="font-bold">Tests:</span>
               {course.tests.length ? (
@@ -136,7 +123,7 @@ export default function CoursesPage() {
                 <span className="ml-2 text-neutral-400">None</span>
               )}
             </div>
-          </div>4 
+          </div>
         ))}
       </div>
     </div>

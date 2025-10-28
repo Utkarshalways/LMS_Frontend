@@ -15,6 +15,8 @@ import AdminPanel from './components/Admin/AdminPanel'
 import UsersManagement from './components/Admin/UsersManagement'
 import CourseManagementPage from './components/Instructor/CourseManagementSystem'
 import RequireAuth from "./components/Auth/RequireAuth";
+import PendingEnrollmentsPage from './components/Instructor/PendingEnrollmentsPage'
+import ModuleManagementPage from './components/Instructor/ModuleManagementSystem'
 
 // ...rest of your imports
 
@@ -40,6 +42,8 @@ function App() {
             <Route path='/admin/users' element={<UsersManagement />} />
             <Route path='/courses/:courseId/manage' element={<CourseManagementPage />} />
             <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/instructor/pending-enrollments" element={<PendingEnrollmentsPage />} />
+            <Route path="/courses/:courseId/modules/manage" element={<ModuleManagementPage />} />
           </Route>
         </Routes>
         <Footer />

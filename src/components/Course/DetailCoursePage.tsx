@@ -60,44 +60,38 @@ export default function CourseDetailPage() {
       <div className="mb-4 text-neutral-800">{course.description}</div>
 
       {/* Modules */}
-      <div className="mt-6">
-        <div className="font-bold mb-2">Modules:</div>
-        {course.modules.length ? (
-          <ul className="list-disc list-inside ml-4">
-            {course.modules.map((mod) => (
-              <li key={mod.moduleId}>
-                <div className="font-medium">{mod.title}</div>
-                <div className="text-neutral-500 ml-2">{mod.description}</div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="ml-4 text-neutral-400">No modules yet.</div>
-        )}
-      </div>
+     <div className="mt-6">
+  <div className="font-bold mb-2">Modules:</div>
+  {course.modules.length ? (
+    <ul className="list-disc list-inside ml-4">
+      {course.modules.map((mod) => (
+        <li key={mod.moduleId} className="mb-4">
+          <div className="font-medium">{mod.title}</div>
+          <div className="text-neutral-500 ml-2">{mod.description}</div>
 
-      {/* Assignments */}
-      <div className="mt-6">
-        <div className="font-bold mb-2">Assignments:</div>
-        {course.assignments.length ? (
-          <ul className="list-disc list-inside ml-4">
-            {course.assignments.map((assign) => (
-              <li key={assign.assignmentId} className="flex items-center">
-                <span className="font-medium">{assign.title}</span>
-                <span className="ml-2 text-neutral-500">{assign.description}</span>
-                <Link
-                  to={`/assignments/${assign.assignmentId}`}
-                  className="ml-4 text-blue-600 underline hover:text-blue-800"
-                >
-                  Go to Assignment
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="ml-4 text-neutral-400">None</div>
-        )}
-      </div>
+          {/* Nested Assignments List */}
+          {mod.assignments && mod.assignments.length > 0 ? (
+            <div className="ml-2 mt-2">
+              <div className="text-sm font-semibold">Assignments:</div>
+              <ul className="list-decimal list-inside ml-4">
+                {mod.assignments.map((assign) => (
+                  <li key={assign.assignmentId}>
+                    <div className="font-medium">{assign.title}</div>
+                    <div className="text-neutral-500 ml-2">{assign.description}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="ml-2 text-neutral-400 text-sm">No assignments.</div>
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div className="ml-4 text-neutral-400">No modules yet.</div>
+  )}
+</div>
 
       {/* Tests */}
       <div className="mt-6">
