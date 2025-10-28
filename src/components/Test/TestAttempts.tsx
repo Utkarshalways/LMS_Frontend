@@ -11,9 +11,7 @@ interface TestAttemptDto {
   endTime: string;   // ISO string
 }
 
-interface RouteParams {
-  testId: string;
-}
+
 
 const TestAttempts: React.FC = () => {
   const { testId } = useParams();

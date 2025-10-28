@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useNavigationType } from "react-router-dom";
-import { API_BASE_URL } from "../config";
-import api from "../api";
+import { API_BASE_URL } from "../../config";
+import api from "../../lib/api";
 import { useNavigate } from "react-router-dom";
 
 

@@ -1,41 +1,52 @@
-import { useState } from 'react'
 import HeroSectionOne from './components/hero-section'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import { BrowserRouter,Routes,Route } from 'react-router-dom'
-import AllTests from './components/AllTests'
-import AttemptTest from './components/AttemptTest'
-import TestAttempts from './components/TestAttempts'
-import SignupForm from './components/signup-form'
-import LoginForm from './components/Login-Form'
+import AllTests from './components/Test/AllTests'
+import AttemptTest from './components/Test/AttemptTest'
+import TestAttempts from './components/Test/TestAttempts'
+import SignupForm from './components/Auth/signup-form'
+import LoginForm from './components/Auth/Login-Form'
 import Dashboard from './components/Dashboard'
-import CoursesPage from './components/CoursesPage'
-import CourseDetailPage from './components/DetailCoursePage'
+import CoursesPage from './components/Course/CoursesPage'
+import CourseDetailPage from './components/Course/DetailCoursePage'
+import CreateCoursePage from './components/Course/CreateCoursePage'
+import AdminPanel from './components/Admin/AdminPanel'
+import UsersManagement from './components/Admin/UsersManagement'
+import CourseManagementPage from './components/Instructor/CourseManagementSystem'
+import RequireAuth from "./components/Auth/RequireAuth";
 
+// ...rest of your imports
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <BrowserRouter>
-    <div className='w-full bg-white flex justify-between flex-col items-center pt-3 gap-2 '>
-      <Navbar/>
-      <Routes>
-        <Route path='/' element={<HeroSectionOne/>} />
-        <Route path='/register' element={<SignupForm/>} />
-        <Route path='/login' element={<LoginForm/>} />
-        <Route path='/dashboard' element={<Dashboard/>} />
-        <Route path="/courses" element={<CoursesPage />} />
-        <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-        <Route path='/getalltest' element={<AllTests/>} />
-        <Route path='/attempt/:testId' element = {<AttemptTest/>}/>
-        <Route path='/test/:testId/attempts' element = {<TestAttempts/>} />
-      </Routes>
-      <Footer/>
-    </div>
+      <div className='w-full bg-white flex justify-between flex-col items-center pt-3 gap-2 '>
+        <Navbar />
+        <Routes>
+          <Route path="/register" element={<SignupForm />} />
+          <Route path="/login" element={<LoginForm />} />
+            <Route path="/" element={<HeroSectionOne />} />
+
+          {/* All other routes require authentication */}
+          <Route element={<RequireAuth />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+            <Route path="/courses/new" element={<CreateCoursePage />} />
+            <Route path='/getalltest' element={<AllTests />} />
+            <Route path='/attempt/:testId' element={<AttemptTest />} />
+            <Route path='/test/:testId/attempts' element={<TestAttempts />} />
+            <Route path='/admin/users' element={<UsersManagement />} />
+            <Route path='/courses/:courseId/manage' element={<CourseManagementPage />} />
+            <Route path="/admin" element={<AdminPanel />} />
+          </Route>
+        </Routes>
+        <Footer />
+      </div>
     </BrowserRouter>
-    
-  )
+  );
 }
 
-export default App
+export default App;
+

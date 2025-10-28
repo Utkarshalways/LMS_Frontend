@@ -44,3 +44,15 @@ export interface Course {
   createdAt: string;
   updatedAt: string | null;
 }
+
+
+
+export interface User {
+  userId: string;
+  username: string;
+  email: string;
+  roles: string[];
+}
+
+
+

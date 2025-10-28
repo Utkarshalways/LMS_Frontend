@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api"; // Your configured axios instance
+import api from "../lib/api"; // Your configured axios instance
 import { API_BASE_URL } from "../config";
+import { Link } from "react-router-dom";
 
 interface Module {
   moduleId: number;
@@ -65,19 +66,38 @@ export default function Dashboard() {
     <div className="max-w-3xl mx-auto p-8">
       <h1 className="text-3xl font-bold mb-8">My Enrolled Courses</h1>
       <div className="space-y-6">
-        {courses.map(course => (
-          <div key={course.courseId} className="bg-white shadow rounded p-6">
-            <div className="text-xl font-semibold">{course.name}</div>
-            <div className="mt-2">
-              <span className="font-bold">Modules:</span>
-              <ul className="list-disc list-inside ml-4 mt-2">
-                {course.modules.map(mod => (
-                  <li key={mod.moduleId}>{mod.title}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
+        {courses.map(course => {
+            console.log(course);
+        return (
+<Link
+  to={`/courses/${course.courseId}`}
+  className="block mb-6"
+  style={{ textDecoration: "none", color: "inherit" }}
+>
+  <div className="bg-white shadow rounded p-6 hover:ring-2 hover:ring-blue-400 transition">
+    <div className="text-xl font-semibold">{course.title}</div>
+    <div className="mt-1 text-gray-600">{course.description}</div>
+    <div className="text-sm text-neutral-400 mt-1">
+      Created by: <span className="font-bold">{course.createdBy}</span>
+      {" | "}
+      Created at: {course.createdAt ? course.createdAt.substring(0, 10) : "-"}
+    </div>
+    <div className="mt-4">
+      <span className="font-bold">Modules:</span>
+      {course.modules?.length ? (
+        <ul className="list-disc list-inside ml-4 mt-2">
+          {course.modules.map(mod => (
+            <li key={mod.moduleId}>{mod.title}</li>
+          ))}
+        </ul>
+      ) : <div className="ml-4 text-gray-400">No modules.</div>}
+    </div>
+    {/* ...Assignments and Tests section as before */}
+  </div>
+</Link>
+
+        );
+    })}
       </div>
     </div>
   );

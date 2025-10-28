@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_BASE_URL } from "../config";
+import { API_BASE_URL } from "../../config";
 
 export default function LoginForm() {
   const [form, setForm] = useState({ username: "", password: "" });

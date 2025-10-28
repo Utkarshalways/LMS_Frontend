@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import type { Course } from "../types/someInterfaces";
+import type { Course } from "../../types/someInterfaces";
 
 export default function CourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>();

@@ -1,12 +1,12 @@
 "use client";
-import React, { useState, type HtmlHTMLAttributes } from "react";
-import { Label } from "./ui/label";
-import { Input } from "./ui/input";
-import { cn } from "../lib/utils";
+import React, { useState } from "react";
+import { Label } from "../ui/label";
+import { Input } from "../ui/input";
+import { cn } from "../../lib/utils";
 import {
   IconBrandGoogle
 } from "@tabler/icons-react";
-import { API_BASE_URL } from "../config";
+import { API_BASE_URL } from "../../config";
 
 export default function SignupForm() {
 
