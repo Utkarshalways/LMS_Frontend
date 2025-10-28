@@ -136,7 +136,7 @@ export default function CoursesPage() {
                 <span className="ml-2 text-neutral-400">None</span>
               )}
             </div>
-          </div>
+          </div>4 
         ))}
       </div>
     </div>
