@@ -1,9 +1,11 @@
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useAuthGuard } from "../../lib/useAuthGuard";
 
 export default function RequireAuth() {
   const token = localStorage.getItem("token");
   const location = useLocation();
+  useAuthGuard();
 
   // Allow registration and login for all
   if (location.pathname === "/login" || location.pathname === "/register" || location.pathname === "/") {

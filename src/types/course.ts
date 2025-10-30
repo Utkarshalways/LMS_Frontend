@@ -10,4 +10,5 @@ export interface Course {
   modules: Module[];
   createdBy?: string;
   createdAt?: string;
+  isPublished?: boolean;
 }

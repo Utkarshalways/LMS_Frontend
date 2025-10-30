@@ -180,7 +180,7 @@ export default function CourseManagementPage() {
             <span className="font-medium">{m.title}</span>
             <button
               className="ml-4 px-3 py-1 bg-blue-600 text-white rounded"
-              onClick={() => navigate(`/modules/${m.moduleId}/edit`)}
+              onClick={() => navigate(`/courses/${courseId}/modules/manage`)}
             >Edit</button>
           </li>
         ))}

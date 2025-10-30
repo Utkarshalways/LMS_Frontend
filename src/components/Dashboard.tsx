@@ -3,6 +3,8 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../lib/api";
 import { API_BASE_URL } from "../config";
 import type { Course } from "../types/course";
+import CourseCard from "./ui/CourseCard";
+import { Button } from "./ui/button";
 
 export default function Dashboard() {
     const [courses, setCourses] = useState<Course[]>([]);
@@ -55,103 +57,109 @@ export default function Dashboard() {
     );
 
 
+    const enrolledCourses = courses.filter(course => enrolledCourseIds.has(course.courseId));
+    const nonEnrolledCourses = courses.filter(course => !enrolledCourseIds.has(course.courseId));
+
+
     const userStr = localStorage.getItem("user");
     const user = userStr ? JSON.parse(userStr) : {};
-    const userRole = user.roles?.[0] ?? ""; // you might use .includes()
-
-    // Render all courses, with correct button if needed
+    const userRole = user.roles?.[0] ?? "";
+    console.log(courses);
+ 
     return (
-        <div className="max-w-3xl mx-auto p-8">
-            <h1 className="text-3xl font-bold mb-8">Course Dashboard</h1>
-            {actionMsg && <div className="mb-4 text-green-700">{actionMsg}</div>}
-            <div className="space-y-6">
-                {courses.map(course => {
-                    const enrolled = enrolledCourseIds.has(course.courseId);
-                    const pending = pendingCourseIds.has(course.courseId);
-                    return (
-                        <div
-                            key={course.courseId}
-                            className="bg-white shadow rounded p-6 hover:ring-2 hover:ring-blue-400 transition"
-                        >
-                            <Link to={`/courses/${course.courseId}`} className="block" style={{ textDecoration: "none", color: "inherit" }}>
-                                <div className="text-xl font-semibold">{course.title}</div>
-                                <div className="mt-1 text-gray-600">{course.description}</div>
-                                <div className="text-sm text-neutral-400 mt-1">
-                                    Created by: <span className="font-bold">{course.createdBy}</span>
-                                    {" | "}
-                                    Created at: {course.createdAt ? course.createdAt.substring(0, 10) : "-"}
-                                </div>
-                                <div className="mt-4">
-                                    <span className="font-bold">Modules:</span>
-                                    {course.modules?.length ? (
-                                        <ul className="list-disc list-inside ml-4 mt-2">
-                                            {course.modules.map(mod => (
-                                                <li key={mod.moduleId}>{mod.title}</li>
-                                            ))}
-                                        </ul>
-                                    ) : <div className="ml-4 text-gray-400">No modules.</div>}
-                                </div>
-                            </Link>
-                            {/* Enrolment logic below */}
-                            {!enrolled && (
-                                <div className="mt-4">
-                                    {userRole === "student" ? (
-                                        <button
-                                            className="bg-blue-600 text-white px-4 py-2 rounded"
-                                            onClick={async () => {
-                                                setActionMsg("");
-                                                try {
-                                                    const token = localStorage.getItem("token");
-                                                    await api.post(`/api/enrollment`, {
-                                                        courseId: course.courseId,
-                                                        userId: user.userId,
-                                                        status: "pending",
-                                                    }, { headers: { Authorization: `Bearer ${token}` } });
-                                                    setActionMsg("Enrollment request sent!");
-                                                } catch (error: any) {
-                                                    setActionMsg(error?.response?.data || "Request failed");
-                                                }
-                                            }}
-                                        >
-                                            Ask for Enrollment
-                                        </button>
-                                    ) : (
-                                        <button
-                                            className="bg-green-600 text-white px-4 py-2 rounded"
-                                            onClick={async () => {
-                                                setActionMsg("");
-                                                try {
-                                                    const token = localStorage.getItem("token");
-                                                    await api.post(`/api/enrollment`, {
-                                                        courseId: course.courseId,
-                                                        userId: user.userId,
-                                                        status: "approved", // admin/instructor: immediate approval
-                                                    }, { headers: { Authorization: `Bearer ${token}` } });
-                                                    setActionMsg("Enrolled!");
-                                                } catch (error: any) {
-                                                    setActionMsg(error?.response?.data || "Enrollment failed");
-                                                }
-                                            }}
-                                        >
-                                            Enroll
-                                        </button>
-                                    )}
-                                </div>
-                            )}
-                            {pending && (
-                                <div className="mt-4 text-yellow-600 font-semibold">
-                                    Enrollment request pending
-                                </div>
-                            )}
-                            {enrolled && (
-                                <div className="mt-4 text-green-700 font-semibold">
-                                    You are enrolled
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
+    <div className="w-full p-2">
+  <div className='mb-8 bg-green-200 p-4 rounded'>
+  <h3 className='text-2xl font-semibold mb-4 text-gray-800'>Enrolled Courses</h3>
+  {enrolledCourses.length > 0 ? (
+    <div className='grid grid-cols-2 gap-4 '>
+      {enrolledCourses.map(course => (
+        <div key={course.courseId} className=' bg-white shadow rounded-2xl flex flex-col justify-between p-4 hover:ring-2 hover:ring-blue-400 transition'>  {/* Fixed with for cards in row; adjust as needed */}
+          <Link to={`/courses/${course.courseId}`} className='block w-full' style={{ textDecoration: 'none', color: 'inherit' }}>
+            <CourseCard course={course}  />
+          </Link>
+          <Button variant={"outline"} className="text-green-400">  
+            You are enrolled
+          </Button>
         </div>
+      ))}
+    </div>
+  ) : (
+    <p className='text-gray-500 italic'>No enrolled courses yet.</p>
+  )}
+</div>
+
+<div>
+  <h3 className='text-lg font-semibold mb-4 text-gray-800'>Available Courses</h3>
+  <div className='flex flex-col gap-6'>  {/* Vertical stack */}
+    {nonEnrolledCourses.map(course => {
+      const pending = pendingCourseIds.has(course.courseId);
+      return (
+        <div
+          key={course.courseId}
+          className='bg-white shadow rounded p-4 hover:ring-2 hover:ring-blue-400 transition'  
+        >
+          <Link to={`/courses/${course.courseId}`} className='block' style={{ textDecoration: 'none', color: 'inherit' }}>
+            <CourseCard course={course} />
+          </Link>
+          {/* Enrollment Logic: Same as original, but now in vertical layout */}
+          {!pending && (  // If not pending, show button for non-enrolled
+            <div className='mt-4'>
+              {userRole === 'student' ? (
+                <Button
+                  variant='secondary'
+                  onClick={async () => {
+                    setActionMsg('');
+                    try {
+                      const token = localStorage.getItem('token');
+                      await api.post(`/api/enrollment`, {
+                        courseId: course.courseId,
+                        userId: user.userId,
+                        status: 'pending',
+                    }, { headers: { Authorization: `Bearer ${token}` } });
+                      setActionMsg('Enrollment request sent!');
+                    } catch (error: any) {
+                      setActionMsg(error?.response?.data || 'Request failed');
+                    }
+                  }}
+                >
+                  Ask for Enrollment
+                </Button>
+              ) : (
+                <Button
+                variant='default'
+                onClick={async () => {
+                    setActionMsg('');
+                    try {
+                      const token = localStorage.getItem('token');
+                      await api.post(`/api/enrollment`, {
+                        courseId: course.courseId,
+                        userId: user.userId,
+                        status: 'approved',  // Immediate for admin/instructor
+                    }, { headers: { Authorization: `Bearer ${token}` } });
+                      setActionMsg('Enrolled!');
+                    } catch (error: any) {
+                      setActionMsg(error?.response?.data || 'Enrollment failed');
+                    }
+                  }}
+                >
+                  Enroll
+                </Button>
+              )}
+            </div>
+          )}
+          {pending && (  // Pending status for non-enrolled pending items
+            <div className='mt-4 text-yellow-600 font-semibold bg-yellow-100 px-3 py-1 rounded'>
+              Enrollment request pending
+            </div>
+          )}
+        </div>
+      );
+    })}
+    {nonEnrolledCourses.length === 0 && (
+      <p className='text-gray-500 italic'>No available courses.</p>
+    )}
+  </div>
+</div>
+      </div>
     );
 }
