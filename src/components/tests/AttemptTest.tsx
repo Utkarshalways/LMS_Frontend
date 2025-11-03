@@ -42,17 +42,32 @@ export default function AttemptTest() {
   const handleChange = (qId, optionId) => setAnswers(prev => ({ ...prev, [qId]: optionId }));
 
   const handleSubmit = (e) => {
-    e.preventDefault();
-    const attemptPayload = {
-      userId: "user1",
-      answers: Object.entries(answers).map(([questionId, optionId]) => ({
-        questionId: parseInt(questionId),
-        optionId
-      }))
-    };
-    axios.post(`${API_BASE_URL}/api/tests/${testId}/attempt`, attemptPayload)
-      .then(res => navigate(`/result/${res.data.testAttemptId}?score=${res.data.score}`));
+  e.preventDefault();
+  const token = localStorage.getItem("token");
+  const userStr = localStorage.getItem("user");
+  const user = userStr ? JSON.parse(userStr) : null;
+  const userId = user?.userId;
+  const attemptPayload = {
+    userId,
+    answers: Object.entries(answers).map(([questionId, optionId]) => ({
+      questionId: parseInt(questionId),
+      optionId
+    }))
   };
+  axios.post(`${API_BASE_URL}/api/tests/${testId}/attempt`, attemptPayload, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    }
+  })
+    .then(res => navigate(`/result/${res.data.testAttemptId}?score=${res.data.score}`))
+    .catch(err => {
+      setError("Error submitting test. Please login again or try later.");
+      if(err.response && err.response.status === 401) {
+        navigate("/login");
+      }
+    });
+};
+
 
  
   return (

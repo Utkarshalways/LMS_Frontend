@@ -1,12 +1,75 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_BASE_URL } from "../../config";
+import { API_BASE_URL, GOOGLE_CLIENT_ID } from "../../config";
+
+// GoogleLoginDto type for clarity
+type GoogleLoginDto = { idToken: string };
 
 export default function LoginForm() {
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+
+  // Google Sign-In init
+  useEffect(() => {
+    if (!window.google || !GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
+
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async (response: any) => {
+        setLoading(true);
+        setError("");
+
+        try {
+          // Send Google id token to backend
+          const res = await fetch(`${API_BASE_URL}/api/Auth/googleAuth`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken: response.credential })
+          });
+
+          if (!res.ok) {
+            let msg = "Google login failed";
+            try {
+              msg = (await res.json()).message || msg;
+            } catch {}
+            setError(msg);
+            setLoading(false);
+            return;
+          }
+
+          const token = await res.text();
+          localStorage.setItem("token", token);
+
+          // Fetch user info
+          const userRes = await fetch(`${API_BASE_URL}/api/account/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!userRes.ok) {
+            setError("Could not fetch user info from Google login.");
+            setLoading(false);
+            return;
+          }
+          const user = await userRes.json();
+          localStorage.setItem("user", JSON.stringify(user));
+
+          navigate("/dashboard");
+        } catch (err) {
+          setError("Could not connect to server.");
+        } finally {
+          setLoading(false);
+        }
+      },
+      ux_mode: "popup"
+    });
+
+    window.google.accounts.id.renderButton(googleBtnRef.current, {
+      theme: "outline",
+      size: "large"
+    });
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm(prev => ({
@@ -19,9 +82,7 @@ export default function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
-      // Authenticate and get token
       const res = await fetch(`${API_BASE_URL}/api/Auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -35,11 +96,9 @@ export default function LoginForm() {
         return;
       }
 
-      // The API should return the token as plain text or JSON
-      const token = await res.text(); // or use res.json() if your API returns { token: "..."}
+      const token = await res.text();
       localStorage.setItem("token", token);
 
-      // Fetch the user profile using the token
       const userRes = await fetch(`${API_BASE_URL}/api/account/me`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -53,7 +112,6 @@ export default function LoginForm() {
       const user = await userRes.json();
       localStorage.setItem("user", JSON.stringify(user));
 
-      // Redirect to dashboard
       navigate("/dashboard");
     } catch (err) {
       setError("Could not connect to server.");
@@ -68,7 +126,7 @@ export default function LoginForm() {
         Welcome Back
       </h2>
       <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-        Sign in with your credentials to access your dashboard.
+        Sign in with your credentials or Google to access your dashboard.
       </p>
 
       <form className="my-8" onSubmit={handleSubmit}>
@@ -103,6 +161,17 @@ export default function LoginForm() {
           {loading ? "Signing in..." : "Sign in →"}
         </button>
       </form>
+      {/* Google Sign-In Button */}
+      <div className="flex justify-center mb-4">
+        <div ref={googleBtnRef}></div>
+      </div>
     </div>
   );
+}
+
+// Add this to global.d.ts or at the top of file if Typescript complains:
+declare global {
+  interface Window {
+    google?: any;
+  }
 }

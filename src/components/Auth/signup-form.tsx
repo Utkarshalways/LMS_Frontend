@@ -1,36 +1,77 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../lib/utils";
-import {
-  IconBrandGoogle
-} from "@tabler/icons-react";
-import { API_BASE_URL } from "../../config";
+import { IconBrandGoogle } from "@tabler/icons-react";
+import { API_BASE_URL, GOOGLE_CLIENT_ID } from "../../config";
+
+// Add this for typing
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
 
 export default function SignupForm() {
-
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+
+  // Google Sign-Up integration
+  useEffect(() => {
+    if (!window.google || !GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
+
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async (response: any) => {
+        setError("");
+        setSuccess("");
+        try {
+          // Send Google id token to backend
+          const res = await fetch(`${API_BASE_URL}/api/Auth/googleAuth`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken: response.credential })
+          });
+
+          if (!res.ok) {
+            let msg = "Google sign up failed";
+            try {
+              msg = (await res.json()).message || msg;
+            } catch {}
+            setError(msg);
+            return;
+          }
+
+          setSuccess("Signed up with Google successfully! You can now log in.");
+        } catch (err) {
+          setError("Could not connect to server.");
+        }
+      },
+      ux_mode: "popup"
+    });
+
+    window.google.accounts.id.renderButton(googleBtnRef.current, {
+      theme: "outline",
+      size: "large",
+      text: "signup_with"
+    });
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-
     setForm(prev => ({
       ...prev,
       [e.target.id]: e.target.value
     }));
-
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-
     e.preventDefault();
     setError("");
     setSuccess("");
-
     try {
-
       const res = await fetch(`${API_BASE_URL}/api/Auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -39,7 +80,6 @@ export default function SignupForm() {
 
       if (res.ok) {
         setSuccess("Successfully registered! Now you can login.");
-        console.log(res.json());
         setForm({ username: "", email: "", password: "" });
       } else {
         const data = await res.json();
@@ -50,9 +90,6 @@ export default function SignupForm() {
       setError("Could not connect to server.");
     }
   };
-
-
-
 
   return (
     <div className="shadow-input mx-auto w-full max-w-md rounded-none bg-white p-4 md:rounded-2xl md:p-8 dark:bg-black">
@@ -67,16 +104,16 @@ export default function SignupForm() {
         <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2">
           <LabelInputContainer>
             <Label htmlFor="username">Username</Label>
-            <Input id="username" placeholder="Tyler" type="text" value={form.username} onChange={handleChange}/>
+            <Input id="username" placeholder="Tyler" type="text" value={form.username} onChange={handleChange} />
           </LabelInputContainer>
         </div>
         <LabelInputContainer className="mb-4">
           <Label htmlFor="email">Email Address</Label>
-          <Input id="email" placeholder="projectmayhem@fc.com" type="email" value={form.email} onChange={handleChange}/>
+          <Input id="email" placeholder="projectmayhem@fc.com" type="email" value={form.email} onChange={handleChange} />
         </LabelInputContainer>
         <LabelInputContainer className="mb-4">
           <Label htmlFor="password">Password</Label>
-          <Input id="password" placeholder="••••••••" type="password"  value={form.password} onChange={handleChange}/>
+          <Input id="password" placeholder="••••••••" type="password" value={form.password} onChange={handleChange} />
         </LabelInputContainer>
 
         {error && <div className="mb-2 text-red-600">{error}</div>}
@@ -91,19 +128,9 @@ export default function SignupForm() {
 
         <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
+        {/* Google Signup Button */}
         <div className="flex flex-col space-y-4">
-
-          <button
-            className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
-            type="submit"
-          >
-            <IconBrandGoogle className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-            <span className="text-sm text-neutral-700 dark:text-neutral-300">
-              Google
-            </span>
-            <BottomGradient />
-          </button>
-
+          <div ref={googleBtnRef}></div>
         </div>
       </form>
     </div>

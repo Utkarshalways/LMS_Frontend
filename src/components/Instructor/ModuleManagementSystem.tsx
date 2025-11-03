@@ -11,11 +11,20 @@ interface Assignment {
   moduleId: number;
 }
 
+interface ContentItem {
+  contentItemId: number;
+  moduleId: number;
+  title: string;
+  type?: string;
+  content?: string;
+}
+
 interface Module {
   moduleId: number;
   title: string;
   description?: string;
   assignments?: Assignment[];
+  contentItems?: ContentItem[];
 }
 
 export default function ModuleManagementPage() {
@@ -35,45 +44,52 @@ export default function ModuleManagementPage() {
     moduleId: null,
   });
   const [editAssignmentId, setEditAssignmentId] = useState<number | null>(null);
+  // Content item management state
+  const [contentItemForm, setContentItemForm] = useState<{ title: string; content?: string; moduleId: number | null }>({
+    title: "",
+    content: "",
+    moduleId: null,
+  });
+  const [editContentItemId, setEditContentItemId] = useState<number | null>(null);
 
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
-  // Fetch modules and assignments per module
-  const fetchModulesAndAssignments = async () => {
+  // Fetch modules, assignments and content items per module
+  const fetchModulesAndDetails = async () => {
     const token = localStorage.getItem("token");
     setLoading(true);
     setError("");
     try {
-      // Fetch modules
       const modRes = await axios.get(
         `${API_BASE_URL}/api/module/by-course/${courseId}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const modules: Module[] = modRes.data;
-      // For each module, fetch assignments
-      const modulesWithAssignments = await Promise.all(
+      const modulesFully = await Promise.all(
         modules.map(async (m) => {
-          try {
-            const assignRes = await axios.get(
-              `${API_BASE_URL}/api/assignment/by-module/${m.moduleId}`,
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
-            return { ...m, assignments: assignRes.data || [] };
-          } catch {
-            return { ...m, assignments: [] };
-          }
+          const [assignRes, contentRes] = await Promise.all([
+            axios
+              .get(`${API_BASE_URL}/api/assignment/by-module/${m.moduleId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              }).catch(() => ({ data: [] })),
+            axios
+              .get(`${API_BASE_URL}/api/contentitem/by-module/${m.moduleId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              }).catch(() => ({ data: [] }))
+          ]);
+          return { ...m, assignments: assignRes.data, contentItems: contentRes.data };
         })
       );
-      setModules(modulesWithAssignments);
+      setModules(modulesFully);
     } catch {
-      setError("Could not load modules or assignments.");
+      setError("Could not load modules, assignments, or content items.");
     }
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchModulesAndAssignments();
+    fetchModulesAndDetails();
     // eslint-disable-next-line
   }, [courseId, msg]);
 
@@ -85,6 +101,11 @@ export default function ModuleManagementPage() {
   // Assignment form change
   const handleAssignmentChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setAssignmentForm(f => ({ ...f, [e.target.id]: e.target.value }));
+  };
+
+  // Content item form change
+  const handleContentItemFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setContentItemForm(f => ({ ...f, [e.target.id]: e.target.value }));
   };
 
   // Module add/edit
@@ -132,7 +153,6 @@ export default function ModuleManagementPage() {
       } else {
         await axios.put(`${API_BASE_URL}/api/assignment/${editAssignmentId}`, {
           assignmentId: editAssignmentId,
-          // moduleId is not editable on update, if needed include as backend requires
           title: assignmentForm.title,
           description: assignmentForm.description,
         }, { headers: { Authorization: `Bearer ${token}` } });
@@ -145,42 +165,75 @@ export default function ModuleManagementPage() {
     }
   };
 
+  // Content item add/edit
+  const handleContentItemSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg(""); setError("");
+    const token = localStorage.getItem("token");
+    try {
+      if (editContentItemId === null) {
+        await axios.post(`${API_BASE_URL}/api/contentitem`, {
+          moduleId: contentItemForm.moduleId,
+          title: contentItemForm.title,
+          content: contentItemForm.content,
+        }, { headers: { Authorization: `Bearer ${token}` } });
+        setMsg("Content item added!");
+      } else {
+        await axios.put(`${API_BASE_URL}/api/contentitem/${editContentItemId}`, {
+          contentItemId: editContentItemId,
+          moduleId: contentItemForm.moduleId,
+          title: contentItemForm.title,
+          content: contentItemForm.content,
+        }, { headers: { Authorization: `Bearer ${token}` } });
+        setMsg("Content item updated!");
+        setEditContentItemId(null);
+      }
+      setContentItemForm({ title: "", content: "", moduleId: null });
+    } catch (err: any) {
+      setError(err?.response?.data || "Could not save content item.");
+    }
+  };
+
   // Delete functions
   const handleModuleDelete = async (moduleId: number) => {
     const token = localStorage.getItem("token");
     if (!window.confirm("Delete this module?")) return;
     setMsg(""); setError("");
     try {
-      await axios.delete(`${API_BASE_URL}/api/module/${moduleId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await axios.delete(`${API_BASE_URL}/api/module/${moduleId}`, { headers: { Authorization: `Bearer ${token}` } });
       setMsg("Module deleted!");
     } catch {
       setError("Could not delete module.");
     }
   };
-
   const handleAssignmentDelete = async (assignmentId: number) => {
     const token = localStorage.getItem("token");
     if (!window.confirm("Delete this assignment?")) return;
     setMsg(""); setError("");
     try {
-      await axios.delete(`${API_BASE_URL}/api/assignment/${assignmentId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await axios.delete(`${API_BASE_URL}/api/assignment/${assignmentId}`, { headers: { Authorization: `Bearer ${token}` } });
       setMsg("Assignment deleted!");
     } catch {
       setError("Could not delete assignment.");
     }
   };
+  const handleContentItemDelete = async (contentItemId: number) => {
+    const token = localStorage.getItem("token");
+    if (!window.confirm("Delete this content item?")) return;
+    setMsg(""); setError("");
+    try {
+      await axios.delete(`${API_BASE_URL}/api/contentitem/${contentItemId}`, { headers: { Authorization: `Bearer ${token}` } });
+      setMsg("Content item deleted!");
+    } catch {
+      setError("Could not delete content item.");
+    }
+  };
 
-  // Start module edit
+  // Start module/assignment/content item edit
   const handleModuleEdit = (m: Module) => {
     setForm({ title: m.title, description: m.description || "" });
     setEditId(m.moduleId);
   };
-
-  // Start assignment edit
   const handleAssignmentEdit = (assignment: Assignment) => {
     setAssignmentForm({
       title: assignment.title,
@@ -189,16 +242,24 @@ export default function ModuleManagementPage() {
     });
     setEditAssignmentId(assignment.assignmentId);
   };
-
-  // Open assignment add form for a module
   const handleOpenAddAssignment = (moduleId: number) => {
     setAssignmentForm({ title: "", description: "", moduleId });
     setEditAssignmentId(null);
   };
+  const handleOpenAddContentItem = (moduleId: number) => {
+    setContentItemForm({ title: "", url: "", content: "", moduleId });
+    setEditContentItemId(null);
+  };
+  const handleContentItemEdit = (ci: ContentItem, moduleId: number) => {
+    setContentItemForm({
+      title: ci.title, content: ci.content ?? "", moduleId
+    });
+    setEditContentItemId(ci.contentItemId);
+  };
 
   return (
     <div className="max-w-2xl mx-auto p-6">
-      <h2 className="text-2xl font-semibold mb-6">Manage Modules & Assignments</h2>
+      <h2 className="text-2xl font-semibold mb-6">Manage Modules, Assignments & Content Items</h2>
       {msg && <div className="mb-4 text-green-700">{msg}</div>}
       {error && <div className="mb-4 text-red-600">{error}</div>}
 
@@ -224,17 +285,14 @@ export default function ModuleManagementPage() {
           {editId === null ? "Add Module" : "Update Module"}
         </button>
         {editId !== null && (
-          <button
-            type="button"
-            className="ml-2 px-4 py-2 border rounded"
-            onClick={() => { setEditId(null); setForm({ title: "", description: "" }); }}
-          >
+          <button type="button" className="ml-2 px-4 py-2 border rounded"
+            onClick={() => { setEditId(null); setForm({ title: "", description: "" }); }}>
             Cancel
           </button>
         )}
       </form>
 
-      {/* List of modules and assignments */}
+      {/* List of modules and details */}
       {loading ? (
         <div>Loading modules…</div>
       ) : modules.length === 0 ? (
@@ -246,53 +304,48 @@ export default function ModuleManagementPage() {
               <div className="font-bold">{m.title}</div>
               <div className="text-gray-500">{m.description}</div>
               <div className="mt-2">
-                <button
-                  className="bg-blue-500 text-white px-2 py-1 rounded mr-2"
-                  onClick={() => handleModuleEdit(m)}
-                >Edit</button>
-                <button
-                  className="bg-red-600 text-white px-2 py-1 rounded"
-                  onClick={() => handleModuleDelete(m.moduleId)}
-                >Delete</button>
-                <button
-                  className="bg-green-600 text-white px-2 py-1 rounded ml-4"
-                  onClick={() => handleOpenAddAssignment(m.moduleId)}
-                >Add Assignment</button>
+                <button className="bg-blue-500 text-white px-2 py-1 rounded mr-2"
+                  onClick={() => handleModuleEdit(m)}>Edit</button>
+                <button className="bg-red-600 text-white px-2 py-1 rounded"
+                  onClick={() => handleModuleDelete(m.moduleId)}>Delete</button>
+                <button className="bg-green-600 text-white px-2 py-1 rounded ml-4"
+                  onClick={() => handleOpenAddAssignment(m.moduleId)}>Add Assignment</button>
+                <button className="bg-green-700 text-white px-2 py-1 rounded ml-2"
+                  onClick={() => handleOpenAddContentItem(m.moduleId)}>Add Content Item</button>
               </div>
 
               {/* Assignment add/edit form (shown for the selected module) */}
               {assignmentForm.moduleId === m.moduleId && (
                 <form className="mt-4 p-3 bg-gray-50 rounded space-y-2" onSubmit={handleAssignmentSubmit}>
-                  <div className="font-semibold mb-1">
-                    {editAssignmentId === null ? "Add Assignment" : "Edit Assignment"}
-                  </div>
-                  <input
-                    id="title"
-                    value={assignmentForm.title}
-                    onChange={handleAssignmentChange}
-                    className="w-full border p-2 rounded"
-                    placeholder="Assignment Title"
-                    required
-                  />
-                  <textarea
-                    id="description"
-                    value={assignmentForm.description}
-                    onChange={handleAssignmentChange}
-                    className="w-full border p-2 rounded"
-                    placeholder="Assignment Description"
-                    rows={2}
-                  />
+                  <div className="font-semibold mb-1">{editAssignmentId === null ? "Add Assignment" : "Edit Assignment"}</div>
+                  <input id="title" value={assignmentForm.title} onChange={handleAssignmentChange}
+                    className="w-full border p-2 rounded" placeholder="Assignment Title" required />
+                  <textarea id="description" value={assignmentForm.description} onChange={handleAssignmentChange}
+                    className="w-full border p-2 rounded" placeholder="Assignment Description" rows={2} />
                   <button className="bg-blue-600 text-white px-4 py-2 rounded" type="submit">
                     {editAssignmentId === null ? "Add Assignment" : "Update Assignment"}
                   </button>
                   {editAssignmentId !== null && (
-                    <button
-                      type="button"
-                      className="ml-2 px-4 py-2 border rounded"
-                      onClick={() => { setEditAssignmentId(null); setAssignmentForm({ title: "", description: "", moduleId: m.moduleId }); }}
-                    >
-                      Cancel
-                    </button>
+                    <button type="button" className="ml-2 px-4 py-2 border rounded"
+                      onClick={() => { setEditAssignmentId(null); setAssignmentForm({ title: "", description: "", moduleId: m.moduleId }); }}>Cancel</button>
+                  )}
+                </form>
+              )}
+
+              {/* Content Item add/edit form (shown for the selected module) */}
+              {contentItemForm.moduleId === m.moduleId && (
+                <form onSubmit={handleContentItemSubmit} className="mt-2 bg-gray-50 p-3 rounded space-y-2">
+                  <div className="font-semibold mb-1">{editContentItemId === null ? "Add Content Item" : "Edit Content Item"}</div>
+                  <input id="title" value={contentItemForm.title} onChange={handleContentItemFormChange}
+                    className="w-full border p-2 rounded" placeholder="Content Item Title" required />
+                  <textarea id="content" value={contentItemForm.content} onChange={handleContentItemFormChange}
+                    className="w-full border p-2 rounded" placeholder="Link URL" rows={2} />
+                  <button className="bg-blue-600 text-white px-4 py-2 rounded" type="submit">
+                    {editContentItemId === null ? "Add Content Item" : "Update Content Item"}
+                  </button>
+                  {editContentItemId !== null && (
+                    <button type="button" className="ml-2 px-4 py-2 border rounded"
+                      onClick={() => { setEditContentItemId(null); setContentItemForm({ title: "", content: "", moduleId: m.moduleId }); }}>Cancel</button>
                   )}
                 </form>
               )}
@@ -306,19 +359,37 @@ export default function ModuleManagementPage() {
                       <li key={a.assignmentId} className="border-b pb-2">
                         <div className="font-semibold">{a.title}</div>
                         <div className="text-sm text-gray-600">{a.description}</div>
-                        <button
-                          className="bg-blue-500 text-white px-2 py-1 rounded mr-2 mt-1"
-                          onClick={() => handleAssignmentEdit(a)}
-                        >Edit</button>
-                        <button
-                          className="bg-red-600 text-white px-2 py-1 rounded mt-1"
-                          onClick={() => handleAssignmentDelete(a.assignmentId)}
-                        >Delete</button>
+                        <button className="bg-blue-500 text-white px-2 py-1 rounded mr-2 mt-1"
+                          onClick={() => handleAssignmentEdit(a)}>Edit</button>
+                        <button className="bg-red-600 text-white px-2 py-1 rounded mt-1"
+                          onClick={() => handleAssignmentDelete(a.assignmentId)}>Delete</button>
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <div className="ml-4 text-gray-400">No assignments yet.</div>
+                )}
+              </div>
+
+              {/* List content items of this module */}
+              <div className="mt-4">
+                <div className="font-medium mb-1">Content Items:</div>
+                {m.contentItems && m.contentItems.length > 0 ? (
+                  <ul className="ml-4 space-y-2">
+                    {m.contentItems.map(ci => (
+                      <li key={ci.contentItemId} className="border-b pb-2">
+                        <div className="font-semibold">{ci.title}</div>
+                        {ci.url && <a href={ci.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline text-sm">{ci.url}</a>}
+                        {ci.content && <div className="text-sm text-gray-600 whitespace-pre-line">{ci.content}</div>}
+                        <button className="bg-blue-500 text-white px-2 py-1 rounded mr-2 mt-1"
+                          onClick={() => handleContentItemEdit(ci, m.moduleId)}>Edit</button>
+                        <button className="bg-red-600 text-white px-2 py-1 rounded mt-1"
+                          onClick={() => handleContentItemDelete(ci.contentItemId)}>Delete</button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="ml-4 text-gray-400">No content items yet.</div>
                 )}
               </div>
             </li>

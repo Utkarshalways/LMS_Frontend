@@ -1,13 +1,13 @@
-import HeroSectionOne from './components/hero-section'
-import Footer from './components/Footer'
-import Navbar from './components/Navbar'
+import HeroSectionOne from './Pages/hero-section'
+import Footer from './components/ui/Footer'
+// import Navbar from './components/Navbar'
 import { BrowserRouter,Routes,Route } from 'react-router-dom'
-import AllTests from './components/Test/AllTests'
-import AttemptTest from './components/Test/AttemptTest'
-import TestAttempts from './components/Test/TestAttempts'
+import AllTests from './components/tests/AllTests'
+import AttemptTest from './components/tests/AttemptTest'
+import TestAttempts from './components/tests/TestAttempts'
 import SignupForm from './components/Auth/signup-form'
 import LoginForm from './components/Auth/Login-Form'
-import Dashboard from './components/Dashboard'
+import Dashboard from './Pages/Dashboard'
 import CoursesPage from './components/Course/CoursesPage'
 import CourseDetailPage from './components/Course/DetailCoursePage'
 import CreateCoursePage from './components/Course/CreateCoursePage'
@@ -19,14 +19,16 @@ import PendingEnrollmentsPage from './components/Instructor/PendingEnrollmentsPa
 import ModuleManagementPage from './components/Instructor/ModuleManagementSystem'
 import UserProfilePage from './components/User/UserProfilePage'
 import AssignmentReviewPage from './components/Instructor/AssignmentReviewPage'
+import Layout from './components/Layout/layout'
+import TestManagementPage from './components/Instructor/TestManagementPage'
 
 // ...rest of your imports
 
 function App() {
   return (
     <BrowserRouter>
-      <div className='w-full bg-white flex justify-between flex-col items-center pt-3 gap-2 '>
-        <Navbar />
+      <div className='w-full bg-white flex flex-col'>
+        {/* <Navbar /> */}
         <Routes>
           <Route path="/register" element={<SignupForm />} />
           <Route path="/login" element={<LoginForm />} />
@@ -34,6 +36,7 @@ function App() {
 
           {/* All other routes require authentication */}
           <Route element={<RequireAuth />}>
+          <Route element={<Layout/>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:courseId" element={<CourseDetailPage />} />
@@ -48,9 +51,11 @@ function App() {
             <Route path="/courses/:courseId/modules/manage" element={<ModuleManagementPage />} />
             <Route path="/courses/:courseId/assignments/review" element={<AssignmentReviewPage />} />
             <Route path="/me" element={<UserProfilePage />} />
+            <Route path='/courses/:courseId/managetest' element={<TestManagementPage/>}/>
+          </Route>
           </Route>
         </Routes>
-        <Footer />
+      
       </div>
     </BrowserRouter>
   );

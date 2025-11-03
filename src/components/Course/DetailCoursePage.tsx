@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import type { Course } from "../../types/someInterfaces";
 import { API_BASE_URL } from "../../config";
+import type { ContentItem } from "../../types/someInterfaces";
 
 export default function CourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>();
@@ -10,6 +11,7 @@ export default function CourseDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isEnrolled, setIsEnrolled] = useState(false);
+  const [count, setCount] = useState(0);
   const navigate = useNavigate();
 
   // Submission state
@@ -132,112 +134,131 @@ export default function CourseDetailPage() {
     );
   }
 
+  console.log(course)
+
   return (
-    <div className="max-w-3xl mx-auto p-8">
-      <div className="flex items-center space-x-2 mb-6">
-        <h1 className="text-3xl font-bold">{course.title}</h1>
-        {!course.isPublished && (
-          <span className="text-sm bg-yellow-200 px-2 rounded">Unpublished</span>
-        )}
-      </div>
-      <div className="mb-4 text-neutral-800">{course.description}</div>
+    <div className="bg-white rounded shadow px-8 py-8 max-w-3/4 mx-auto mt-6">
+      {/* Header */}
+      <h1 className="text-2xl font-bold mb-2">{course.title}</h1>
+      <div className="text-lg font-semibold mb-2 text-neutral-800">{course.description}</div>
+      <div className="text-sm font-light text-neutral-500">total module: {course.modules.length}</div>
+      {!course.isPublished && (
+        <span className="text-xs bg-yellow-200 px-2 py-1 rounded font-semibold mb-4 inline-block">Unpublished</span>
+      )}
 
       {/* Modules */}
-      <div className="mt-6">
-        <div className="font-bold mb-2">Modules:</div>
-        {course.modules.length ? (
-          <ul className="list-disc list-inside ml-4">
-            {course.modules.map((mod) => (
-              <li key={mod.moduleId} className="mb-4">
-                <div className="font-medium">{mod.title}</div>
-                <div className="text-neutral-500 ml-2">{mod.description}</div>
+      {course.modules.length ? (
+        course.modules.map((mod) => (
+          <div key={mod.moduleId} className="bg-gray-50 shadow-sm rounded-lg p-6 my-6">
+            <div className="font-bold text-lg mb-2">Module {mod.title && `: ${mod.title}`}</div>
+            {mod.description && (
+              <div className="text-gray-700 mb-4">{mod.description}</div>
+            )}
 
-                {/* Nested Assignments List */}
-                {mod.assignments && mod.assignments.length > 0 ? (
-                  <div className="ml-2 mt-2">
-                    <div className="text-sm font-semibold">Assignments:</div>
-                    <ul className="list-decimal list-inside ml-4">
-                      {mod.assignments.map((assign) => {
-                        const submission = submissions[assign.assignmentId];
-                        const isEditable = !submission || submission.status !== "graded";
-                        return (
-                          <li key={assign.assignmentId}>
-                            <div className="font-medium">{assign.title}</div>
-                            <div className="text-neutral-500 ml-2">{assign.description}</div>
-                            <div className="ml-2 mt-1 border rounded px-4 py-2 bg-gray-50">
-                              {subLoading && <div className="text-sm text-gray-400">Submitting…</div>}
-                              {subError && <div className="text-sm text-red-600">{subError}</div>}
 
-                              {/* Show form if no submission or not graded */}
-                              {isEditable ? (
-                                <form
-                                  onSubmit={e => {
-                                    e.preventDefault();
-                                    if (!submission)
-                                      handleSubmitAssignment(assign.assignmentId);
-                                    else
-                                      handleEditAssignment(submission, assign.assignmentId);
-                                  }}>
-                                  <label className="block mb-1 text-sm font-bold">
-                                    {submission ? "Edit your submission" : "Submit your assignment:"}
-                                  </label>
-                                  <textarea
-                                    className="w-full border rounded px-2 py-1 text-sm"
-                                    rows={3}
-                                    value={pendingInputs[assign.assignmentId] !== undefined
-                                      ? pendingInputs[assign.assignmentId]
-                                      : submission?.content || ""}
-                                    onChange={e =>
-                                      handleSubmissionChange(assign.assignmentId, e.target.value)
-                                    }
-                                    required
-                                  />
-                                  <button
-                                    type="submit"
-                                    className="bg-blue-600 text-white py-1 px-3 rounded mt-2"
-                                  >
-                                    {submission ? "Update Submission" : "Submit"}
-                                  </button>
-                                </form>
-                              ) : (
-                                <div>
-                                  <div className="mb-1">
-                                    <span className="font-bold">Your submission:</span> <br />
-                                    <span className="block bg-gray-100 p-2 mt-1 rounded text-sm">{submission?.content}</span>
-                                  </div>
-                                  {submission?.grade !== undefined && (
-                                    <div className="text-green-700 font-semibold mt-1">
-                                      Grade: <span>{submission.grade}</span>
-                                    </div>
-                                  )}
-                                  {submission?.feedback && (
-                                    <div className="text-sm mt-1">
-                                      <span className="font-semibold text-gray-700">Feedback:</span>{" "}
-                                      {submission.feedback}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
+            {/* Content Items section */}
+            {mod.contentItems && mod.contentItems.length > 0 ? (
+              <div className="mb-6">
+                <div className="font-bold mb-3">Content: {}</div>
+                <ul className="ml-4 space-y-2">
+                  {mod.contentItems.map((ci: ContentItem) => (
+                    <li key={ci.contentItemId} className="py-2">
+                      <div className="font-light text-shadow-rose-950"> <a href={ci.content}>{ci.title}</a> </div>
+                      
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="ml-2 mb-6 text-neutral-400 text-sm">No content items yet.</div>
+            )}  
+
+
+            {/* Assignments */}
+            {mod.assignments && mod.assignments.length > 0 ? (
+              <div className="mb-2">
+                <div className="font-bold mb-3">Assignments:</div>
+                {mod.assignments.map((assign) => {
+                  const submission = submissions[assign.assignmentId];
+                  const isEditable = !submission || submission.status !== "graded";
+
+                  return (
+                    <div key={assign.assignmentId} className="mb-6 border rounded-lg bg-white p-4 shadow">
+                      <div className="font-medium mb-2">{assign.title}</div>
+                      <div className="text-neutral-500 mb-4">{assign.description}</div>
+                      {/* Submission UI */}
+                      <div>
+                        {subLoading && <div className="text-sm text-gray-400">Submitting…</div>}
+                        {subError && <div className="text-sm text-red-600">{subError}</div>}
+
+                        {isEditable ? (
+                          <form
+                            onSubmit={e => {
+                              e.preventDefault();
+                              if (!submission) handleSubmitAssignment(assign.assignmentId);
+                              else handleEditAssignment(submission, assign.assignmentId);
+                            }}
+                            className="space-y-2"
+                          >
+                            <label className="block text-base font-semibold mb-1">
+                              {submission ? "Edit your submission" : "Submit your assignment:"}
+                            </label>
+                            <textarea
+                              className="w-full border rounded px-3 py-2 text-sm"
+                              rows={4}
+                              value={pendingInputs[assign.assignmentId] !== undefined
+                                ? pendingInputs[assign.assignmentId]
+                                : submission?.content || ""}
+                              onChange={e =>
+                                handleSubmissionChange(assign.assignmentId, e.target.value)
+                              }
+                              placeholder="Type your answer here..."
+                              required
+                            />
+                            <button
+                              type="submit"
+                              className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-medium transition"
+                            >
+                              {submission ? "Update" : "Submit"}
+                            </button>
+                          </form>
+                        ) : (
+                          <div className="bg-gray-50 border mt-2 p-3 rounded">
+                            <div className="mb-1">
+                              <span className="font-bold">Your submission: </span>
+                              <span className="block pt-1 text-gray-700">{submission?.content}</span>
                             </div>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </div>
-                ) : (
-                  <div className="ml-2 text-neutral-400 text-sm">No assignments.</div>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="ml-4 text-neutral-400">No modules yet.</div>
-        )}
-      </div>
+                            {submission?.grade !== undefined && (
+                              <div className="text-green-700 font-semibold mt-2">
+                                Grade: <span>{submission.grade}</span>
+                              </div>
+                            )}
+                            {submission?.feedback && (
+                              <div className="text-gray-800 mt-2 text-sm">
+                                <span className="font-semibold">Feedback:</span> {submission.feedback}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="ml-2 text-neutral-400 text-sm">No assignments yet.</div>
+            )}
+
+            
+          </div>
+        ))
+      ) : (
+        <div className="ml-4 text-neutral-400 mt-10">No modules yet.</div>
+      )}
 
       {/* Tests */}
-      <div className="mt-6">
-        <div className="font-bold mb-2">Tests:</div>
+      <div className="mt-8">
+        <div className="font-bold mb-2 text-lg">Tests:</div>
         {course.tests.length ? (
           <ul className="list-disc list-inside ml-4">
             {course.tests.map((test) => (

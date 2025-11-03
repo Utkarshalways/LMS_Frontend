@@ -3,6 +3,7 @@ import axios from "axios";
 import { API_BASE_URL } from "../../config";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Course,User, } from "../../types/someInterfaces";
+import { Button } from "../ui/button";
 
 export default function CourseManagementPage() {
   const { courseId } = useParams<{ courseId: string }>();
@@ -173,15 +174,17 @@ export default function CourseManagementPage() {
         </tbody>
       </table>
 
-      <h2 className="text-xl font-semibold mb-2">Modules</h2>
+      <h2 className="text-xl font-semibold mb-2">Modules 
+        <Button
+              className="ml-4 px-3 py-1 bg-blue-600 text-white rounded font-light text-sm"
+              onClick={() => navigate(`/courses/${courseId}/modules/manage`)}
+            >Manage</Button>
+      </h2>
+      
       <ul className="mb-8">
         {course.modules.map(m => (
           <li key={m.moduleId} className="mb-2 flex items-center">
             <span className="font-medium">{m.title}</span>
-            <button
-              className="ml-4 px-3 py-1 bg-blue-600 text-white rounded"
-              onClick={() => navigate(`/courses/${courseId}/modules/manage`)}
-            >Edit</button>
           </li>
         ))}
       </ul>

@@ -1,7 +1,5 @@
-// src/types/course.ts
-export interface ContentItem {
-  // Define as needed
-}
+import type { ContentItem } from "./contentItem";
+
 
 export interface Module {
   moduleId: number;
@@ -44,8 +42,6 @@ export interface Course {
   createdAt: string;
   updatedAt: string | null;
 }
-
-
 
 export interface User {
   userId: string;

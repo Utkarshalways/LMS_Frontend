@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { InfiniteMovingCards } from "./ui/infinite-moving-cards";
-import { Button } from "./ui/button";
+import { InfiniteMovingCards } from "../components/ui/infinite-moving-cards";
+import { Button } from "../components/ui/button";
 
 
 export default function HeroSectionOne() {
