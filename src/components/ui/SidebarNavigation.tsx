@@ -9,8 +9,6 @@ import { Button } from "./button";
 import { useNavigate } from "react-router-dom";
 
 
-
-
 const navItems = [
   { name: "Dashboard", path: "/dashboard" , logo: dashboardIcon },
   { name: "Courses", path: "/courses", logo: courseIcon },

@@ -18,56 +18,45 @@ export default function Dashboard() {
   const navigate = useNavigate();
 
   const { dark, toggle } = useTheme();
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userStr = localStorage.getItem("user");
-    if (!userStr || !token) {
-      navigate("/login");
-      return;
-    }
-    const user = JSON.parse(userStr);
-
-    // Fetch all courses
-    api.get(`/api/courses`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(courseRes => {
-        setCourses(courseRes.data);
-
-        // Then, fetch all active enrollments for this user
-        return api.get(`/api/enrollment/by-user/${user.userId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-      })
-      .then(enrollRes => {
-        setUserEnrollments(enrollRes.data);
-      })
-      .catch(err => {
-        if (err.response?.status === 401) navigate("/login");
-        setError("Could not load courses or enrollments.");
-      })
-      .finally(() => setLoading(false));
-  }, [navigate, actionMsg]);
-
-  if (loading) return <div className="text-center pt-20">Loading dashboard...</div>;
-  if (error) return <div className="text-center pt-20 text-red-500">{error}</div>;
+useEffect(() => {
+  const token = localStorage.getItem("token");
+  const userStr = localStorage.getItem("user");
+  if (!userStr || !token) {
+    navigate("/login");
+    return;
+  }
+  setLoading(true);
+  const user = JSON.parse(userStr);
+  api.get(`/api/enrollment/by-user/${user.userId}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  })
+    .then(enrollRes => {
+      setUserEnrollments(enrollRes.data);
+      return api.get("/api/courses/filtered", {
+        params: { search: searchTerm },
+        headers: { Authorization: `Bearer ${token}` }
+      });
+    })
+    .then(courseRes => setCourses(courseRes.data))
+    .catch(err => {
+      if (err.response?.status === 401) navigate("/login");
+      setError("Could not load courses or enrollments.");
+    })
+    .finally(() => setLoading(false));
+}, [navigate, searchTerm, actionMsg]);
 
 
 
-  const enrolledCourseIds = new Set(
-    userEnrollments.filter(e => e.status && e.status.toLowerCase() !== "pending").map(e => e.courseId)
-  );
+const enrolledCourseIds = new Set(
+  userEnrollments.filter(e => e.status && e.status.toLowerCase() !== "pending").map(e => e.courseId)
+);
 
-  const pendingCourseIds = new Set(
-    userEnrollments.filter(e => e.status && e.status.toLowerCase() === "pending").map(e => e.courseId)
-  );
+const pendingCourseIds = new Set(
+  userEnrollments.filter(e => e.status && e.status.toLowerCase() === "pending").map(e => e.courseId)
+);
 
-  const enrolledCourses = courses.filter(course => enrolledCourseIds.has(course.courseId));
-  const nonEnrolledCourses = courses.filter(course => !enrolledCourseIds.has(course.courseId));
-
-  const filteredCourses = nonEnrolledCourses.filter(course =>
-    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (course.description && course.description.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
-
+const enrolledCourses = courses.filter(course => enrolledCourseIds.has(course.courseId));
+const nonEnrolledCourses = courses.filter(course => !enrolledCourseIds.has(course.courseId));
 
   const enrollinCourse = async (courseId: number, userId: string, role: string) => {
     setActionMsg('');
@@ -128,7 +117,7 @@ return (
       {dark ? "🌙" : "☀️"}
     </button>
       <div className='flex flex-col gap-6'>
-        {filteredCourses.map(course => {
+        {courses.map(course => {
           const pending = pendingCourseIds.has(course.courseId);
           return (
             <div
