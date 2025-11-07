@@ -120,60 +120,55 @@ export default function UsersManagement() {
     return <div className="text-center pt-20">Loading users...</div>;
   if (error) {
     return (
-      <section className="mb-10">
-        <h2 className="text-xl font-semibold mb-4">User Management</h2>
+      <section className="mb-10 bg-white dark:bg-zinc-900 rounded-xl shadow border border-gray-200 dark:border-zinc-800 p-6">
+        <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">User Management</h2>
         <div className="mb-4 text-red-600">{error}</div>
       </section>
     );
   }
 
   return (
-    <section className="mb-10">
-      <h2 className="text-xl font-semibold mb-4">User Management</h2>
-      {actionMsg && <div className="mb-4 text-blue-700">{actionMsg}</div>}
+    <section className="mb-10 bg-white dark:bg-zinc-900 rounded-xl shadow border border-gray-200 dark:border-zinc-800 p-6">
+      <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">User Management</h2>
+      {actionMsg && <div className="mb-4 text-blue-700 dark:text-blue-400">{actionMsg}</div>}
       {users.length === 0 ? (
-        <div>No users found.</div>
+        <div className="text-gray-700 dark:text-gray-200">No users found.</div>
       ) : (
-        <table className="w-full border text-left">
-          <thead>
-            <tr className="bg-gray-100">
-              <th className="p-2">Username</th>
-              <th className="p-2">Email</th>
-              <th className="p-2">Roles</th>
-              <th className="p-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => (
-              <tr key={u.userId}>
-                <td className="p-2">{u.username}</td>
-                <td className="p-2">{u.email}</td>
-                <td className="p-2">{u.roles?.length ? u.roles.join(", ") : <span className="text-gray-400">none</span>}</td>
-                <td className="p-2">
-                  {/* Promote only if not already instructor or admin */}
-                  {!u.roles?.some(r => r === "admin" || r === "instructor") && (
-                    <button
-                      className="bg-green-600 text-white px-2 py-1 rounded mr-2"
-                      onClick={() => handlePromote(u.userId)}
-                    >
-                      Make Instructor
-                    </button>
-                  )}
-                  {/* Convert to Student if user IS instructor */}
-                  {u.roles?.includes("instructor") && (
-                    <button
-                      className="bg-yellow-600 text-white px-2 py-1 rounded"
-                      onClick={() => handleConvertToStudent(u.userId)}
-                    >
-                      Convert to Student
-                    </button>
-                  )}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-gray-100 dark:bg-zinc-800">
+                <th className="p-3 font-semibold text-left text-gray-700 dark:text-gray-100">Username</th>
+                <th className="p-3 font-semibold text-left text-gray-700 dark:text-gray-100">Email</th>
+                <th className="p-3 font-semibold text-left text-gray-700 dark:text-gray-100">Roles</th>
+                <th className="p-3 font-semibold text-left text-gray-700 dark:text-gray-100">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((u, i) => (
+                <tr key={u.userId} className={i % 2 === 0 ? "bg-white dark:bg-zinc-900" : "bg-gray-50 dark:bg-zinc-800"}>
+                  <td className="p-3 text-gray-900 dark:text-gray-100">{u.username}</td>
+                  <td className="p-3 text-gray-900 dark:text-gray-100">{u.email}</td>
+                  <td className="p-3">{u.roles?.length ? <span className="rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-3 py-1 text-xs font-semibold">{u.roles.join(", ")}</span> : <span className="text-gray-400">none</span>}</td>
+                  <td className="p-3">
+                    {!u.roles?.some(r => r === "admin" || r === "instructor") && (
+                      <button className="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1 rounded font-semibold mr-2" onClick={() => handlePromote(u.userId)}>
+                        Make Instructor
+                      </button>
+                    )}
+                    {u.roles?.includes("instructor") && (
+                      <button className="bg-yellow-600 hover:bg-yellow-700 text-white text-sm px-3 py-1 rounded font-semibold" onClick={() => handleConvertToStudent(u.userId)}>
+                        Convert to Student
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
 }
+

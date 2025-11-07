@@ -71,6 +71,7 @@ export default function CourseDetailPage() {
           const sub = res.data.find((s: any) => s.assignmentId === aid);
           submissionMap[aid] = sub;
         });
+        console.log("Submission map",submissionMap);
         setSubmissions(submissionMap);
       })
       .catch(() => setSubError("Could not load submissions."))
@@ -137,7 +138,7 @@ export default function CourseDetailPage() {
   console.log(course)
 
   return (
-    <div className="bg-white rounded shadow px-8 py-8 max-w-3/4 mx-auto mt-6">
+    <div className="bg-white rounded shadow px-8 py-8 w-full mx-8 mt-6">
       {/* Header */}
       <h1 className="text-2xl font-bold mb-2">{course.title}</h1>
       <div className="text-lg font-semibold mb-2 text-neutral-800">{course.description}</div>

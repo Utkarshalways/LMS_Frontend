@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 interface ContentItem {
   // add fields if you show contentItems
@@ -68,11 +69,11 @@ export default function CoursesPage() {
   if (!courses.length) return <div className="text-center pt-20">No courses found.</div>;
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-8">All Courses</h1>
-      <div className="space-y-8">
+    <div className=" w-full mx-16 my-2 p-8 shadow dark:shadow-white rounded-2xl bg-blue-50">
+      <h1 className="text-3xl font-bold mb-6 dark:text-white">All Courses</h1>
+      <div className="flex flex-col gap-4 ">
         {courses.map(course => (
-          <div key={course.courseId} className="bg-white shadow rounded p-6">
+          <Link key={course.courseId} to={`/courses/${course.courseId}/manage`} className="block bg-white shadow w-full p-4 rounded hover:border hover:border-blue-100">
             <div className="flex items-center space-x-4">
               <div className="text-2xl font-semibold">{course.title}</div>
               {!course.isPublished && (
@@ -82,6 +83,7 @@ export default function CoursesPage() {
             <div className="mt-2 text-neutral-800">{course.description}</div>
             <div className="mt-4">
               <span className="font-bold">Modules:</span>
+              <span className="">{course.modules.length}</span>
               {course.modules.length ? (
                 <ul className="list-disc list-inside ml-4 mt-1">
                   {course.modules.map(mod => (
@@ -95,9 +97,10 @@ export default function CoursesPage() {
                 <span className="ml-2 text-neutral-400">None</span>
               )}
             </div>
-           
+
             <div className="mt-4">
-              <span className="font-bold">Tests:</span>
+              <span className="font-bold">Tests: </span>
+              <span>{course.tests.length}</span>
               {course.tests.length ? (
                 <ul className="list-disc list-inside ml-4 mt-1">
                   {course.tests.map(test => (
@@ -109,13 +112,17 @@ export default function CoursesPage() {
               )}
             </div>
             <div className="mt-4">
-              <span className="font-bold">Enrollments:</span>
+              <span className="font-bold">Enrollments: </span>
+              <span>{course.enrollments.length}</span>
               {course.enrollments.length ? (
                 <ul className="list-disc list-inside ml-4 mt-1">
                   {course.enrollments.map(enr => (
                     <li key={enr.enrollmentId}>
                       <span className="font-mono">{enr.userId}</span>
-                      <span className="ml-2 text-xs px-2 rounded bg-blue-100">{enr.status}</span>
+                      <span
+                        className={`ml-2 text-xs px-2 rounded ${enr.status === "pending" ? "bg-yellow-100" : "bg-blue-100"
+                          }`}
+                      >{enr.status}</span>
                     </li>
                   ))}
                 </ul>
@@ -123,7 +130,7 @@ export default function CoursesPage() {
                 <span className="ml-2 text-neutral-400">None</span>
               )}
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

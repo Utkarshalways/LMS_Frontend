@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { API_BASE_URL } from "../../config";
 import { useParams, useNavigate } from "react-router-dom";
-import type { Course,User, } from "../../types/someInterfaces";
+import type { Course, User } from "../../types/someInterfaces";
 import { Button } from "../ui/button";
 
 export default function CourseManagementPage() {
@@ -117,90 +117,128 @@ export default function CourseManagementPage() {
   if (error) return <div className="pt-20 text-center text-red-600">{error}</div>;
   if (!course) return <div className="pt-20 text-center">No course found.</div>;
 
+  // ——— Style constants ———
+  const sectionCard = "bg-white dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 shadow-md mb-8";
+  const cardHeader = "px-6 pt-5 pb-3 border-b text-lg font-semibold text-gray-800 dark:text-gray-100";
+  const cardContent = "px-6 py-4 flex flex-col gap-2 mb-2";
+  const tableHeader = "bg-green-50 dark:bg-zinc-800 text-gray-700 dark:text-gray-100";
+  const tableBody = "bg-white dark:bg-zinc-900";
+  const cell = "p-2";
+
   return (
-    <div className="max-w-4xl mx-auto px-5 py-8">
-      <h1 className="text-3xl font-bold mb-6">Manage Course: {course.title}</h1>
-      <div className="mb-4">Created by: <b>{course.createdBy}</b></div>
-      {msg && <div className="mb-4 text-green-700">{msg}</div>}
-      {error && <div className="mb-4 text-red-700">{error}</div>}
-
-      {!editMode ? (
-        <div className="mb-6 p-4 border rounded">
-          <p>
-            <span className="font-semibold">Title:</span> {course.title} <br />
-            <span className="font-semibold">Description:</span> {course.description} <br />
-            <span className="font-semibold">Published:</span> {course.isPublished ? "Yes" : "No"}
-          </p>
-          <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded mr-2" onClick={() => setEditMode(true)}>Edit Course</button>
-          <button className="mt-4 px-4 py-2 bg-red-600 text-white rounded" onClick={handleDelete}>Delete Course</button>
-        </div>
-      ) : (
-        <form className="mb-6 p-4 border rounded space-y-3" onSubmit={handleUpdate}>
-          <div>
-            <label className="block font-medium mb-1">Title</label>
-            <input id="title" value={editForm?.title || ""} onChange={handleEditChange} className="w-full border rounded px-3 py-2" required />
-          </div>
-          <div>
-            <label className="block font-medium mb-1">Description</label>
-            <textarea id="description" value={editForm?.description || ""} onChange={handleEditChange}
-              className="w-full border rounded px-3 py-2" required />
-          </div>
-          <div className="flex items-center">
-            <input id="isPublished" type="checkbox" checked={!!editForm?.isPublished} onChange={handleEditChange} className="mr-2" />
-            <label htmlFor="isPublished">Published</label>
-          </div>
-          <button type="submit" className="bg-blue-600 text-white rounded px-4 py-2">Save</button>
-          <button type="button" className="ml-2 px-4 py-2 border rounded" onClick={() => setEditMode(false)}>Cancel</button>
-        </form>
-      )}
-
-      <h2 className="text-xl font-semibold mb-2">Enrolled Users</h2>
-      <table className="w-full mb-8 border">
-        <thead><tr className="bg-gray-100">
-          <th className="p-2">Username</th>
-          <th className="p-2">Email</th>
-          <th className="p-2">Roles</th>
-          <th className="p-2">Status</th>
-        </tr></thead>
-        <tbody>
-          {users.map(u =>
-            <tr key={u.userId}>
-              <td className="p-2">{u.username}</td>
-              <td className="p-2">{u.email}</td>
-              <td className="p-2">{u.roles?.join(", ")}</td>
-              <td className="p-2">{course.enrollments.find(e => e.userId === u.userId)?.status ?? '-'}</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-
-      <h2 className="text-xl font-semibold mb-2">Modules 
-        <Button
-              className="ml-4 px-3 py-1 bg-blue-600 text-white rounded font-light text-sm"
-              onClick={() => navigate(`/courses/${courseId}/modules/manage`)}
-            >Manage</Button>
-      </h2>
+    <div className="w-full mx-14 px-3 py-7">
       
-      <ul className="mb-8">
-        {course.modules.map(m => (
-          <li key={m.moduleId} className="mb-2 flex items-center">
-            <span className="font-medium">{m.title}</span>
-          </li>
-        ))}
-      </ul>
+      <div className={sectionCard + " mb-6 "}>
+        <div className={cardHeader}>Manage Course: {course.title}</div>
+        <div className={cardContent + " pb-1"}>
+          <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Created by <b>{course.createdBy}</b> on {course.createdAt?.substring(0,10)}</div>
+          <div>
+            <span className="font-bold">Title:</span> {course.title}
+          </div>
+          <div>
+            <span className="font-bold">Description:</span>
+            <span className="ml-1">{course.description}</span>
+          </div>
+          <div>
+            <span className="font-bold">Published:</span>{" "}
+            <span className="ml-1">{course.isPublished ? 
+              <span className="px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold">Yes</span>
+              : <span className="px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs font-semibold">No</span>
+            }
+            </span>
+          </div>
+          <div>
+            <span className="font-bold">Last Updated:</span>{" "}
+            {course.updatedAt?.substring(0,10) || course.createdAt?.substring(0,10)}
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Button
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 font-medium rounded mr-2"
+              onClick={() => setEditMode(true)}
+            >Edit Course</Button>
+            <Button
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-1 font-medium rounded"
+              onClick={handleDelete}
+            >Delete Course</Button>
+          </div>
+        </div>
+      </div>
 
-      <h2 className="text-xl font-semibold mb-2">Tests</h2>
-      <ul className="mb-8">
-        {course.tests.map(t => (
-          <li key={t.testId} className="mb-2 flex items-center">
-            <span className="font-medium">{t.title}</span>
-            <button
-              className="ml-4 px-3 py-1 bg-blue-600 text-white rounded"
-              onClick={() => navigate(`/tests/${t.testId}/edit`)}
-            >Edit</button>
-          </li>
-        ))}
-      </ul>
+      {/* --- ENROLLED USERS --- */}
+      <div className={sectionCard}>
+        <div className={cardHeader}>Enrolled Users</div>
+        <div className={cardContent + " pb-0"}>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className={tableHeader}>
+                <th className={cell}>Username</th>
+                <th className={cell}>Email</th>
+                <th className={cell}>Roles</th>
+                <th className={cell}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u, idx) =>
+                <tr key={u.userId} className={idx % 2 === 0 ? tableBody : "bg-green-50 dark:bg-zinc-800"}>
+                  <td className={cell}>{u.username}</td>
+                  <td className={cell}>{u.email}</td>
+                  <td className={cell}>{u.roles?.join(", ")}</td>
+                  <td className={cell}>{course.enrollments.find(e => e.userId === u.userId)?.status ?? '-'}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* --- MODULES --- */}
+      <div className={sectionCard}>
+        <div className={cardHeader + " flex items-center justify-between"}>
+          <span>Modules</span>
+          <Button
+            className="bg-green-600 hover:bg-green-700 text-white rounded px-4 py-1 font-medium"
+            onClick={() => navigate(`/courses/${courseId}/modules/manage`)}
+          >Manage</Button>
+        </div>
+        <div className={cardContent + " pb-0"}>
+          <ul>
+            {course.modules.map((m, i) => (
+              <li key={m.moduleId} className="py-2 flex items-center justify-between border-b last:border-b-0 border-gray-100 dark:border-zinc-800">
+                <div>
+                  <div className="font-medium">{m.title}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">{m.description ? m.description : "No description"}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* --- TESTS --- */}
+      <div className={sectionCard + " mb-0"}>
+        <div className={cardHeader + "flex items-center justify-between"}>
+          
+          <span>Tests</span> 
+          
+        </div>
+         
+        <div className={cardContent + " pb-0"}>
+          <ul>
+            {course.tests.map((t, i) => (
+              <li key={t.testId} className="py-2 flex items-center justify-between border-b last:border-b-0 border-gray-100 dark:border-zinc-800">
+                <div>
+                  <div className="font-medium">{t.title}</div>
+                  {t.type && <div className="text-xs text-gray-500 dark:text-gray-400">{t.type}</div>}
+                </div>
+                <Button
+                  className="bg-green-600 hover:bg-green-700 text-white rounded px-3 py-1 text-sm"
+                  onClick={() => navigate(`/tests/${t.testId}/edit`)}
+                >Edit</Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }

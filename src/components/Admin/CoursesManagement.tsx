@@ -1,12 +1,13 @@
 import { useState,useEffect } from "react";
 
+
+
 export default function AdminCoursesSection() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const token = localStorage.getItem("token");
 
   useEffect(() => {
-    // Fetch all courses
     fetch("https://localhost:7159/api/Courses", {
       headers: { Authorization: `Bearer ${token}` }
     })
@@ -21,40 +22,43 @@ export default function AdminCoursesSection() {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` }
     });
-    // Update UI
     setCourses(courses => courses.filter(course => course.courseId !== courseId));
   };
 
   if (loading) return <div>Loading courses...</div>;
 
   return (
-    <section className="mb-10">
-      <h2 className="text-xl font-semibold mb-4">Courses</h2>
-      <table className="w-full border">
-        <thead><tr className="bg-gray-100">
-          <th className="p-2">Title</th>
-          <th className="p-2">Actions</th>
-        </tr></thead>
-        <tbody>
-          {courses.map((c: any) => (
-            <tr key={c.courseId}>
-              <td className="p-2">{c.title}</td>
-              <td className="p-2">
-                <button
-                  className="bg-red-600 text-white px-3 py-1 rounded mr-2"
-                  onClick={() => handleDelete(c.courseId)}>
-                  Delete
-                </button>
-                <button
-                  className="bg-blue-600 text-white px-3 py-1 rounded"
-                  onClick={() => window.location.href = `/courses/${c.courseId}/edit`}>
-                  Edit
-                </button>
-              </td>
+    <section className="mb-10 bg-white dark:bg-zinc-900 rounded-xl shadow border border-gray-200 dark:border-zinc-800 p-6">
+      <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Courses</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="bg-gray-100 dark:bg-zinc-800">
+              <th className="p-3 font-semibold text-left text-gray-700 dark:text-gray-100">Title</th>
+              <th className="p-3 font-semibold text-left text-gray-700 dark:text-gray-100">Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {courses.map((c: any, i) => (
+              <tr key={c.courseId} className={i % 2 === 0 ? "bg-white dark:bg-zinc-900" : "bg-gray-50 dark:bg-zinc-800"}>
+                <td className="p-3 text-gray-900 dark:text-gray-100">{c.title}</td>
+                <td className="p-3">
+                  <button
+                    className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded font-semibold mr-2"
+                    onClick={() => handleDelete(c.courseId)}>
+                    Delete
+                  </button>
+                  <button
+                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded font-semibold"
+                    onClick={() => window.location.href = `/courses/${c.courseId}/edit`}>
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

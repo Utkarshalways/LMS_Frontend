@@ -3,10 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 
-/**
- * Checks token validity on mount and optionally on dependencies.
- * If token is missing or invalid, redirects to login.
- */
+
 export function useAuthGuard() {
   const navigate = useNavigate();
 

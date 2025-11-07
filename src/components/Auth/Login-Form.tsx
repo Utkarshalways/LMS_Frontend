@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL, GOOGLE_CLIENT_ID } from "../../config";
+import loginlogo from "../../assets/flat_vector_illustration_for_a_login_page-_friendly_diverse_learners_and_professionals_with_a_lapto_rda5pp1bh1dqqnprztqx_1.png";
+import { Input } from "../ui/input";
 
 // GoogleLoginDto type for clarity
 type GoogleLoginDto = { idToken: string };
@@ -34,7 +36,7 @@ export default function LoginForm() {
             let msg = "Google login failed";
             try {
               msg = (await res.json()).message || msg;
-            } catch {}
+            } catch { }
             setError(msg);
             setLoading(false);
             return;
@@ -56,6 +58,7 @@ export default function LoginForm() {
           localStorage.setItem("user", JSON.stringify(user));
 
           navigate("/dashboard");
+          window.location.reload();
         } catch (err) {
           setError("Could not connect to server.");
         } finally {
@@ -113,6 +116,7 @@ export default function LoginForm() {
       localStorage.setItem("user", JSON.stringify(user));
 
       navigate("/dashboard");
+      window.location.reload();
     } catch (err) {
       setError("Could not connect to server.");
     } finally {
@@ -121,49 +125,64 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white p-8 dark:bg-black">
-      <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
-        Welcome Back
-      </h2>
-      <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-        Sign in with your credentials or Google to access your dashboard.
-      </p>
 
-      <form className="my-8" onSubmit={handleSubmit}>
-        <div className="flex flex-col mb-4">
-          <label htmlFor="username" className="mb-2">Username</label>
-          <input
-            id="username"
-            type="text"
-            value={form.username}
-            onChange={handleChange}
-            className="p-2 border rounded"
-            required
-          />
+    <div className="w-full h-screen flex bg-yellow-50">
+
+
+      <div className="flex-1 flex justify-center items-center w-full h-screen ">
+        <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white p-8 dark:bg-black">
+          <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+            Welcome Back
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+            Sign in with your credentials or Google to access your dashboard.
+          </p>
+
+          <form className="my-8" onSubmit={handleSubmit}>
+            <div className="flex flex-col mb-4">
+              <label htmlFor="username" className="mb-2">Username</label>
+              <Input
+                id="username"
+                type="text"
+                placeholder="utkarsh.sharma"
+                value={form.username}
+                onChange={handleChange}
+                className="p-2 border rounded"
+                required
+              />
+            </div>
+            <div className="flex flex-col mb-4">
+              <label htmlFor="password" className="mb-2">Password</label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="********"
+                value={form.password}
+                onChange={handleChange}
+                className="p-2 border rounded"
+                required
+              />
+            </div>
+            {error && <div className="mb-4 text-red-600">{error}</div>}
+            <button
+              type="submit"
+              className="block w-full bg-gradient-to-br from-black to-neutral-600 text-white py-2 rounded font-medium"
+              disabled={loading}
+            >
+              {loading ? "Signing in...." : "Sign in →"}
+            </button>
+          </form>
+          {/* Google Sign-In Button */}
+          <div className="flex justify-center mb-4">
+            <div ref={googleBtnRef}></div>
+          </div>
         </div>
-        <div className="flex flex-col mb-4">
-          <label htmlFor="password" className="mb-2">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            className="p-2 border rounded"
-            required
-          />
-        </div>
-        {error && <div className="mb-4 text-red-600">{error}</div>}
-        <button
-          type="submit"
-          className="block w-full bg-gradient-to-br from-black to-neutral-600 text-white py-2 rounded font-medium"
-          disabled={loading}
-        >
-          {loading ? "Signing in..." : "Sign in →"}
-        </button>
-      </form>
-      {/* Google Sign-In Button */}
-      <div className="flex justify-center mb-4">
-        <div ref={googleBtnRef}></div>
+
+        
+      <div className="w-1/2 border-r rounded-l-4xl overflow-hidden bg-black">
+        <img src={loginlogo} alt="" className="w-full max-h-full" />
+      </div>
+        
       </div>
     </div>
   );

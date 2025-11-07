@@ -1,30 +1,52 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams, Link } from "react-router-dom";
+import { API_BASE_URL } from "../../config";
+import { useAuth } from "../../context/AuthContext";
 
-// TypeScript interfaces based on your backend DTO
 interface TestAttemptDto {
   testAttemptId: number;
   userId: string;
   score: number;
-  startTime: string; // ISO string
-  endTime: string;   // ISO string
+  startTime: string;
+  endTime: string;
 }
-
-
 
 const TestAttempts: React.FC = () => {
   const { testId } = useParams();
+  const { user } = useAuth();
+  const userId = user?.userId;
+
   const [attempts, setAttempts] = useState<TestAttemptDto[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!testId) return;
-    axios.get<TestAttemptDto[]>(`https://localhost:7092/api/tests/${testId}/allattempts`)
-      .then(res => setAttempts(res.data))
-      .catch(() => setAttempts([]))
-      .finally(() => setLoading(false));
-  }, [testId]);
+    // Wait until we have both testId and userId
+    if (!testId || !userId) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    const fetchAttempts = async () => {
+      try {
+        const res = await axios.get<TestAttemptDto[]>(
+          `${API_BASE_URL}/api/tests/${testId}/allattempts`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        // Filter attempts for this user
+        const filtered = res.data.filter((a) => a.userId === userId);
+        setAttempts(filtered);
+      } catch (error) {
+        console.error("Error fetching attempts:", error);
+        setAttempts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAttempts();
+  }, [testId, userId]); // 👈 Add userId to dependencies
 
   return (
     <div className="max-w-2xl mx-auto mt-8 bg-white rounded shadow p-6">
@@ -45,20 +67,26 @@ const TestAttempts: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {attempts.map(a => (
+            {attempts.map((a) => (
               <tr key={a.testAttemptId} className="hover:bg-blue-50">
                 <td className="py-2 px-4 border-b">{a.testAttemptId}</td>
                 <td className="py-2 px-4 border-b">{a.userId}</td>
                 <td className="py-2 px-4 border-b">{a.score}</td>
-                <td className="py-2 px-4 border-b">{new Date(a.startTime).toLocaleString()}</td>
-                <td className="py-2 px-4 border-b">{new Date(a.endTime).toLocaleString()}</td>
+                <td className="py-2 px-4 border-b">
+                  {new Date(a.startTime).toLocaleString()}
+                </td>
+                <td className="py-2 px-4 border-b">
+                  {new Date(a.endTime).toLocaleString()}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
       <div className="mt-8 text-center">
-        <Link to="/" className="text-blue-600 underline">Back to All Tests</Link>
+        <Link to="/getalltests" className="text-blue-600 underline">
+          Back to All Tests
+        </Link>
       </div>
     </div>
   );

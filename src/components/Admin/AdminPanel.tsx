@@ -1,3 +1,4 @@
+// AdminPanel.tsx
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminCoursesSection from "./CoursesManagement";
@@ -35,11 +36,9 @@ export default function AdminPanel() {
     return <div className="text-center pt-20">Checking permissions...</div>;
   }
 
-  // Render the admin controls below:
   return (
-    <div className="max-w-5xl mx-auto bg-white rounded shadow p-8 mt-10">
-      <h1 className="text-3xl font-bold mb-8">Admin Panel</h1>
-      {/* Add sections for Courses, Users, etc. */}
+    <div className="max-w-5xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow p-8 mt-10 border border-gray-200 dark:border-zinc-800">
+      <h1 className="text-3xl font-bold mb-8 text-gray-900 dark:text-gray-100">Admin Panel</h1>
       <AdminCoursesSection />
       <AdminUsersSection />
     </div>

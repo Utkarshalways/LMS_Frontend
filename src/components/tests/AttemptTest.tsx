@@ -59,7 +59,7 @@ export default function AttemptTest() {
       Authorization: `Bearer ${token}`,
     }
   })
-    .then(res => navigate(`/result/${res.data.testAttemptId}?score=${res.data.score}`))
+    .then(res => navigate(`/test/${res.data.testAttemptId}/attempts`))
     .catch(err => {
       setError("Error submitting test. Please login again or try later.");
       if(err.response && err.response.status === 401) {
