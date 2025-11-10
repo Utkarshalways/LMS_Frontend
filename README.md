@@ -18,7 +18,7 @@ A modern React JS front-end for a course/assignment/learning system, with integr
 ### Installation
 
 1. **Clone the repository:**
-git clone https://your-repo-url.git
+git clone https://bitbucket.org/dotnetreact/lmsreact/src/main/
 cd your-repo-folder
 
 
