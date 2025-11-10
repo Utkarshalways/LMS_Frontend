@@ -89,11 +89,12 @@ export default function UsersManagement() {
 
   // Convert instructor to student
   const handleConvertToStudent = async (userId: string) => {
+    console.log(userId);
     setActionMsg("");
     setError("");
     try {
-      await axios.post(
-        `${API_BASE_URL}/api/auth/convert-to-student/${userId}`,
+      await axios.put(
+        `${API_BASE_URL}/api/Auth/convert-to-student/${userId}`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );

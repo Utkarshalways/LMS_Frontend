@@ -35,6 +35,7 @@ const TestAttempts: React.FC = () => {
         );
 
         // Filter attempts for this user
+        console.log("res",res.data);
         const filtered = res.data.filter((a) => a.userId === userId);
         setAttempts(filtered);
       } catch (error) {
@@ -46,7 +47,7 @@ const TestAttempts: React.FC = () => {
     };
 
     fetchAttempts();
-  }, [testId, userId]); // 👈 Add userId to dependencies
+  }, [testId, userId]); 
 
   return (
     <div className="max-w-2xl mx-auto mt-8 bg-white rounded shadow p-6">

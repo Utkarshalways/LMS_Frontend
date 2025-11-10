@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
+import { Button } from "../ui/button";
 
 export default function AttemptTest() {
   const { testId } = useParams();
@@ -59,7 +60,7 @@ export default function AttemptTest() {
       Authorization: `Bearer ${token}`,
     }
   })
-    .then(res => navigate(`/test/${res.data.testAttemptId}/attempts`))
+    .then(res => navigate(`/test/${testId}/attempts`))
     .catch(err => {
       setError("Error submitting test. Please login again or try later.");
       if(err.response && err.response.status === 401) {
@@ -72,10 +73,10 @@ export default function AttemptTest() {
  
   return (
 
-    <form onSubmit={handleSubmit} className="max-w-xl mx-auto  bg-white p-6 rounded shadow">
+    <form onSubmit={handleSubmit} className="w-full mx-8  bg-white p-6 rounded dark:bg-zinc-900 shadow dark:text-white dark:shadow-white">
       <h2 className="text-xl font-bold mb-6">{test.title}</h2>
       {test.testQuestions.map(q => (
-        <div key={q.question.questionId} className="mb-6">
+        <div key={q.question.questionId} className="mb-6 border p-4 rounded-2xl">
           <div className="mb-2 text-lg">{q.question.text}</div>
           <div className="space-y-2">
             {q.question.options.map(option =>
@@ -94,9 +95,9 @@ export default function AttemptTest() {
           </div>
         </div>
       ))}
-      <button type="submit" className="w-full bg-green-500 text-white py-2 rounded font-bold hover:bg-green-600 transition">
+      <Button type="submit" className="w-full bg-green-500 text-white py-2 rounded font-bold hover:bg-green-600 transition">
         Submit
-      </button>
+      </Button>
     </form>
   );
 }

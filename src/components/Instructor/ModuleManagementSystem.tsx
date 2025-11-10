@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
 
 // Interfaces
 interface Assignment {
@@ -258,14 +260,14 @@ export default function ModuleManagementPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div className="w-full mx-8 p-6">
       <h2 className="text-2xl font-semibold mb-6">Manage Modules, Assignments & Content Items</h2>
       {msg && <div className="mb-4 text-green-700">{msg}</div>}
       {error && <div className="mb-4 text-red-600">{error}</div>}
 
       {/* Module add/update form */}
-      <form className="mb-8 space-y-3" onSubmit={handleModuleSubmit}>
-        <input
+      <form className="mb-8 space-y-3 border bg-white dark:bg-neutral-900 p-4 rounded-xl" onSubmit={handleModuleSubmit}>
+        <Input
           id="title"
           value={form.title}
           onChange={handleChange}
@@ -277,13 +279,13 @@ export default function ModuleManagementPage() {
           id="description"
           value={form.description}
           onChange={handleChange}
-          className="w-full border p-2 rounded"
+          className="w-full border p-2 rounded shadow"
           placeholder="Description"
           rows={3}
         />
-        <button className="bg-blue-600 text-white px-4 py-2 rounded" type="submit">
+        <Button className="bg-blue-600 text-white px-4 py-2 rounded" type="submit">
           {editId === null ? "Add Module" : "Update Module"}
-        </button>
+        </Button>
         {editId !== null && (
           <button type="button" className="ml-2 px-4 py-2 border rounded"
             onClick={() => { setEditId(null); setForm({ title: "", description: "" }); }}>
@@ -298,7 +300,7 @@ export default function ModuleManagementPage() {
       ) : modules.length === 0 ? (
         <div className="text-gray-500">No modules for this course.</div>
       ) : (
-        <ul className="space-y-6">
+        <ul className="space-y-6 mx-">
           {modules.map(m => (
             <li key={m.moduleId} className="border rounded p-4 mb-4">
               <div className="font-bold">{m.title}</div>

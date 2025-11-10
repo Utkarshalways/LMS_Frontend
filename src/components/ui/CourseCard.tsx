@@ -58,7 +58,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, progress }) => {
         <div className="mt-4">
           <ProgressBar percent={progress.percentComplete ?? 0} />
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex flex-col">
-            <span>{progress.percentComplete ?? 0}% complete</span>
+            <span>{Math.round(progress.percentComplete) ?? 0}% complete</span>
             <span>Current module: <span className="text-gray-600 dark:text-gray-300">{progress.currentModuleName || "-"}</span></span>
             <span>Status: <span className="font-semibold text-green-700 dark:text-green-400">{progress.status}</span></span>
           </div>

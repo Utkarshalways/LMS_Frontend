@@ -37,7 +37,7 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow p-8 mt-10 border border-gray-200 dark:border-zinc-800">
+    <div className="w-full mx-8 bg-white dark:bg-zinc-900 rounded-2xl shadow p-8 mt-10 border border-gray-200 dark:border-zinc-800">
       <h1 className="text-3xl font-bold mb-8 text-gray-900 dark:text-gray-100">Admin Panel</h1>
       <AdminCoursesSection />
       <AdminUsersSection />

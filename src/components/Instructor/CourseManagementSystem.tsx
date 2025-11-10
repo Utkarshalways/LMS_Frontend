@@ -119,7 +119,7 @@ export default function CourseManagementPage() {
 
   // ——— Style constants ———
   const sectionCard = "bg-white dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 shadow-md mb-8";
-  const cardHeader = "px-6 pt-5 pb-3 border-b text-lg font-semibold text-gray-800 dark:text-gray-100";
+  const cardHeader =  " px-6 pt-5 pb-3 border-b text-lg font-semibold text-gray-800 dark:text-gray-100 ";
   const cardContent = "px-6 py-4 flex flex-col gap-2 mb-2";
   const tableHeader = "bg-green-50 dark:bg-zinc-800 text-gray-700 dark:text-gray-100";
   const tableBody = "bg-white dark:bg-zinc-900";
@@ -127,41 +127,89 @@ export default function CourseManagementPage() {
 
   return (
     <div className="w-full mx-14 px-3 py-7">
-      
+
       <div className={sectionCard + " mb-6 "}>
         <div className={cardHeader}>Manage Course: {course.title}</div>
         <div className={cardContent + " pb-1"}>
-          <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Created by <b>{course.createdBy}</b> on {course.createdAt?.substring(0,10)}</div>
-          <div>
-            <span className="font-bold">Title:</span> {course.title}
-          </div>
-          <div>
-            <span className="font-bold">Description:</span>
-            <span className="ml-1">{course.description}</span>
-          </div>
-          <div>
-            <span className="font-bold">Published:</span>{" "}
-            <span className="ml-1">{course.isPublished ? 
-              <span className="px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold">Yes</span>
-              : <span className="px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs font-semibold">No</span>
-            }
-            </span>
-          </div>
-          <div>
-            <span className="font-bold">Last Updated:</span>{" "}
-            {course.updatedAt?.substring(0,10) || course.createdAt?.substring(0,10)}
-          </div>
-          <div className="mt-4 flex gap-2">
-            <Button
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 font-medium rounded mr-2"
-              onClick={() => setEditMode(true)}
-            >Edit Course</Button>
-            <Button
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-1 font-medium rounded"
-              onClick={handleDelete}
-            >Delete Course</Button>
-          </div>
-        </div>
+
+  {/* --- If in edit mode, render a form --- */}
+  {editMode ? (
+    <form onSubmit={handleUpdate} className="flex flex-col gap-2 mb-4">
+      <label>
+        <span className="font-bold">Title:</span>
+        <input
+          id="title"
+          value={editForm?.title ?? ""}
+          onChange={handleEditChange}
+          className="w-full border rounded px-3 py-2 mt-1"
+          required
+        />
+      </label>
+      <label>
+        <span className="font-bold">Description:</span>
+        <textarea
+          id="description"
+          value={editForm?.description ?? ""}
+          onChange={handleEditChange}
+          rows={3}
+          className="w-full border rounded px-3 py-2 mt-1"
+          required
+        />
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          id="isPublished"
+          type="checkbox"
+          checked={editForm?.isPublished ?? false}
+          onChange={handleEditChange}
+        />
+        Publish Course
+      </label>
+      <div className="flex gap-3 mt-2">
+        <Button type="submit" className="bg-green-600 text-white font-semibold rounded px-4 py-2">
+          Save
+        </Button>
+        <Button type="button" onClick={() => setEditMode(false)} className="bg-gray-300 text-black font-semibold rounded px-4 py-2">
+          Cancel
+        </Button>
+      </div>
+    </form>
+  ) : (
+    <>
+      <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">Created by <b>{course.createdBy}</b> on {course.createdAt?.substring(0, 10)}</div>
+      <div>
+        <span className="font-bold">Title:</span> {course.title}
+      </div>
+      <div>
+        <span className="font-bold">Description:</span>
+        <span className="ml-1">{course.description}</span>
+      </div>
+      <div>
+        <span className="font-bold">Published:</span>{" "}
+        <span className="ml-1">{course.isPublished ?
+          <span className="px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold">Yes</span>
+          : <span className="px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs font-semibold">No</span>
+        }
+        </span>
+      </div>
+      <div>
+        <span className="font-bold">Last Updated:</span>{" "}
+        {course.updatedAt?.substring(0, 10) || course.createdAt?.substring(0, 10)}
+      </div>
+      <div className="mt-4 flex gap-2">
+        <Button
+          className="bg-green-600 hover:bg-green-700 text-white px-4 py-1 font-medium rounded mr-2"
+          onClick={() => setEditMode(true)}
+        >Edit Course</Button>
+        <Button
+          className="bg-red-600 hover:bg-red-700 text-white px-4 py-1 font-medium rounded"
+          onClick={handleDelete}
+        >Delete Course</Button>
+      </div>
+    </>
+  )}
+</div>
+
       </div>
 
       {/* --- ENROLLED USERS --- */}
@@ -216,12 +264,16 @@ export default function CourseManagementPage() {
 
       {/* --- TESTS --- */}
       <div className={sectionCard + " mb-0"}>
-        <div className={cardHeader + "flex items-center justify-between"}>
-          
-          <span>Tests</span> 
-          
+        <div className={cardHeader + "flex items-center justify-between "}>
+
+          <span>Tests</span>
+          <Button
+            className="bg-green-600 hover:bg-green-700 text-white rounded px-3 py-1 text-sm"
+            onClick={() => navigate(`/courses/${course.courseId}/managetest`)}
+          >Edit</Button>
+
         </div>
-         
+
         <div className={cardContent + " pb-0"}>
           <ul>
             {course.tests.map((t, i) => (
@@ -230,10 +282,6 @@ export default function CourseManagementPage() {
                   <div className="font-medium">{t.title}</div>
                   {t.type && <div className="text-xs text-gray-500 dark:text-gray-400">{t.type}</div>}
                 </div>
-                <Button
-                  className="bg-green-600 hover:bg-green-700 text-white rounded px-3 py-1 text-sm"
-                  onClick={() => navigate(`/tests/${t.testId}/edit`)}
-                >Edit</Button>
               </li>
             ))}
           </ul>

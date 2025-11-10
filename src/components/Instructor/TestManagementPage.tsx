@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
 
 interface Option {
   text: string;
@@ -163,51 +165,77 @@ export default function TestManagementPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-8">
-      <h2 className="text-2xl font-bold mb-6">Test Management</h2>
-      {msg && <div className="mb-4 text-green-700">{msg}</div>}
-      {error && <div className="mb-4 text-red-600">{error}</div>}
+<div className="w-full mx-8 py-10 flex flex-col gap-6">
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow border border-gray-200 dark:border-zinc-800 p-8">
+        <h2 className="text-2xl font-bold mb-2 text-gray-900 dark:text-gray-100">Add Question to Question Bank</h2>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+          Fill out the form below to add a new question with its multiple-choice options and correct answer to the question bank.
+        </p>
+        <form className="space-y-6" onSubmit={handleAddQuestionToBank}>
+          {/* Question Text */}
+          <div>
+            <label htmlFor="text" className="block font-bold mb-2">Question Text</label>
+            <textarea
+              id="text"
+              className="border border-gray-300 dark:border-gray-700 rounded px-3 py-2 w-full bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100"
+              value={questionForm.text}
+              onChange={handleQuestionFormChange}
+              placeholder="Enter your question here, e.g., 'What is the capital of France?'"
+              required
+              rows={2}
+            />
+          </div>
+          {/* MCQ Options */}
+          <div>
+            <label className="block font-bold mb-1">MCQ Options</label>
+            {questionForm.options.map((opt, idx) => (
+              <div key={idx} className="mb-3">
+                {/* <label className="block text-sm font-medium mb-1">Option {idx + 1}</label> */}
+                <Input
+                  className="border border-gray-300 dark:border-gray-700 rounded px-3 py-2 w-full bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100"
+                  value={opt.text}
+                  onChange={e => handleMCQOptionChange(idx, e.target.value)}
+                  placeholder={`Option ${idx + 1}`}
+                  required
+                />
+              </div>
+            ))}
+            {/* Add Option Button for future extension, currently 4 MCQ as per code */}
+            {/* <button type="button" className="mt-3 flex items-center px-3 py-1 rounded border border-green-600 text-green-700 dark:text-green-400 dark:bg-zinc-900 bg-white hover:bg-green-50 dark:hover:bg-green-800">
+              <span className="mr-2">＋</span> Add Option
+            </button> */}
+          </div>
+          {/* Correct Answer */}
+          <div>
+            <label htmlFor="answerKey" className="block font-bold mb-1">Correct Answer</label>
+            <Input
+              id="answerKey"
+              className="border border-gray-300 dark:border-gray-700 rounded px-3 py-2 w-full bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100"
+              value={questionForm.answerKey}
+              onChange={handleQuestionFormChange}
+              placeholder="Must match one of the options exactly, e.g., 'Paris'"
+              required
+            />
+          </div>
+          <button
+            className="bg-green-600 hover:bg-green-700 text-white py-2 px-5 rounded font-semibold w-full mt-4"
+            type="submit"
+            disabled={!questionFormIsValid}
+          >
+            Add Question to Bank
+          </button>
+        </form>
+      </div>
 
-      {/* Add Question To Bank */}
-      <form className="mb-8 space-y-3" onSubmit={handleAddQuestionToBank}>
-        <h3 className="font-bold mb-2">Add Question to Question Bank</h3>
-        <input
-          id="text"
-          className="border rounded px-2 py-1 w-full"
-          value={questionForm.text}
-          onChange={handleQuestionFormChange}
-          placeholder="Question Text"
-          required
-        />
-        <label className="block font-bold mt-1">MCQ Options</label>
-        {questionForm.options.map((opt, idx) => (
-          <input key={idx} className="border rounded px-2 py-1 w-full mb-1"
-            value={opt.text}
-            onChange={e => handleMCQOptionChange(idx, e.target.value)}
-            placeholder={`Option ${idx+1}`} required
-          />
-        ))}
-        <input
-          id="answerKey"
-          className="border rounded px-2 py-1 w-full"
-          value={questionForm.answerKey}
-          onChange={handleQuestionFormChange}
-          placeholder="Correct Answer (must match option exactly)"
-          required
-        />
-        <button
-          className="bg-green-600 text-white px-4 py-2 rounded"
-          type="submit"
-          disabled={!questionFormIsValid}
-        >
-          Add Question to Bank
-        </button>
-      </form>
+      {/* Error/success messages */}
+      {msg && <div className="mt-5 text-green-700 dark:text-green-400 font-semibold">{msg}</div>}
+      {error && <div className="mt-5 text-red-600 dark:text-red-400 font-semibold">{error}</div>}
+
 
       {/* Test Creation */}
-      <form className="space-y-3 mb-12" onSubmit={handleTestSubmit}>
-        <h3 className="font-bold mb-2">Create New Test</h3>
-        <input
+      <form className="space-y-3 mb-12 border p-8 shadow bg-white dark:bg-zinc-900 rounded-2xl" onSubmit={handleTestSubmit}>
+        <h3 className="font-bold mb-2 text-2xl">Create New Test</h3>
+        <Input
           id="title"
           value={testForm.title}
           onChange={handleTestFormChange}

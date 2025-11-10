@@ -4,6 +4,7 @@ import axios from "axios";
 import type { Course } from "../../types/someInterfaces";
 import { API_BASE_URL } from "../../config";
 import type { ContentItem } from "../../types/someInterfaces";
+import { Button } from "../ui/button";
 
 export default function CourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>();
@@ -71,7 +72,7 @@ export default function CourseDetailPage() {
           const sub = res.data.find((s: any) => s.assignmentId === aid);
           submissionMap[aid] = sub;
         });
-        console.log("Submission map",submissionMap);
+        console.log("Submission map", submissionMap);
         setSubmissions(submissionMap);
       })
       .catch(() => setSubError("Could not load submissions."))
@@ -124,6 +125,30 @@ export default function CourseDetailPage() {
     setSubLoading(false);
   };
 
+
+  const handleDeleteAssignment = async (submission, assignmentId) => {
+    if (!window.confirm("Are you sure you want to delete your submission?")) return;
+    setSubLoading(true);
+    setSubError("");
+    try {
+
+      console.log("I am here");
+      await axios.delete(`/api/AssignmentSubmission/${submission.submissionId}`, {
+        baseURL: API_BASE_URL,
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+      });
+      // Remove from submissions map (or refetch)
+      setSubmissions((prev) => ({ ...prev, [assignmentId]: undefined }));
+      setPendingInputs(inputs => ({ ...inputs, [assignmentId]: "" }));
+      // You could also refetch all submissions or reload the page if you wish
+      // window.location.reload();
+    } catch {
+      setSubError("Could not delete submission.");
+    }
+    setSubLoading(false);
+  };
+
+
   if (loading) return <div className="text-center pt-20">Loading course...</div>;
   if (error) return <div className="text-center pt-20 text-red-500">{error}</div>;
   if (!course) return <div className="text-center pt-20">Course not found.</div>;
@@ -138,11 +163,11 @@ export default function CourseDetailPage() {
   console.log(course)
 
   return (
-    <div className="bg-white rounded shadow px-8 py-8 w-full mx-8 mt-6">
+    <div className="bg-green-50 rounded shadow px-8 py-8 w-full mx-8 mt-6 dark:text-white dark:bg-green-950">
       {/* Header */}
       <h1 className="text-2xl font-bold mb-2">{course.title}</h1>
-      <div className="text-lg font-semibold mb-2 text-neutral-800">{course.description}</div>
-      <div className="text-sm font-light text-neutral-500">total module: {course.modules.length}</div>
+      <div className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-300 dark:font-medium">{course.description}</div>
+      <div className="text-sm font-medium text-neutral-500">total module: {course.modules.length}</div>
       {!course.isPublished && (
         <span className="text-xs bg-yellow-200 px-2 py-1 rounded font-semibold mb-4 inline-block">Unpublished</span>
       )}
@@ -150,29 +175,29 @@ export default function CourseDetailPage() {
       {/* Modules */}
       {course.modules.length ? (
         course.modules.map((mod) => (
-          <div key={mod.moduleId} className="bg-gray-50 shadow-sm rounded-lg p-6 my-6">
+          <div key={mod.moduleId} className="bg-blue-50 shadow-sm rounded-lg p-6 my-6 dark:bg-blue-950">
             <div className="font-bold text-lg mb-2">Module {mod.title && `: ${mod.title}`}</div>
             {mod.description && (
-              <div className="text-gray-700 mb-4">{mod.description}</div>
+              <div className="text-gray-700 mb-4 dark:text-neutral-300">{mod.description}</div>
             )}
 
 
             {/* Content Items section */}
             {mod.contentItems && mod.contentItems.length > 0 ? (
               <div className="mb-6">
-                <div className="font-bold mb-3">Content: {}</div>
+                <div className="font-bold mb-3">Content: { }</div>
                 <ul className="ml-4 space-y-2">
                   {mod.contentItems.map((ci: ContentItem) => (
                     <li key={ci.contentItemId} className="py-2">
                       <div className="font-light text-shadow-rose-950"> <a href={ci.content}>{ci.title}</a> </div>
-                      
+
                     </li>
                   ))}
                 </ul>
               </div>
             ) : (
               <div className="ml-2 mb-6 text-neutral-400 text-sm">No content items yet.</div>
-            )}  
+            )}
 
 
             {/* Assignments */}
@@ -181,10 +206,12 @@ export default function CourseDetailPage() {
                 <div className="font-bold mb-3">Assignments:</div>
                 {mod.assignments.map((assign) => {
                   const submission = submissions[assign.assignmentId];
-                  const isEditable = !submission || submission.status !== "graded";
+                  console.log(submission);
+                  const isEditable = !submission || submission.grade === null;
+
 
                   return (
-                    <div key={assign.assignmentId} className="mb-6 border rounded-lg bg-white p-4 shadow">
+                    <div key={assign.assignmentId} className="mb-6 border rounded-lg bg-white dark:bg-transparent  p-4 shadow">
                       <div className="font-medium mb-2">{assign.title}</div>
                       <div className="text-neutral-500 mb-4">{assign.description}</div>
                       {/* Submission UI */}
@@ -193,6 +220,8 @@ export default function CourseDetailPage() {
                         {subError && <div className="text-sm text-red-600">{subError}</div>}
 
                         {isEditable ? (
+
+
                           <form
                             onSubmit={e => {
                               e.preventDefault();
@@ -216,13 +245,26 @@ export default function CourseDetailPage() {
                               placeholder="Type your answer here..."
                               required
                             />
-                            <button
-                              type="submit"
-                              className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-medium transition"
-                            >
-                              {submission ? "Update" : "Submit"}
-                            </button>
+
+                            <div className="flex items-center gap-6">
+
+                              <Button
+                                type="submit"
+                                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-medium transition"
+                              >
+                                {submission ? "Update" : "Submit"}
+                              </Button>
+
+                              <Button
+                                className=" rounded"
+                                onClick={() => handleDeleteAssignment(submission, assign.assignmentId)}
+                                variant={"destructive"}
+                              >
+                                Delete Submission
+                              </Button>
+                            </div>
                           </form>
+
                         ) : (
                           <div className="bg-gray-50 border mt-2 p-3 rounded">
                             <div className="mb-1">
@@ -250,7 +292,7 @@ export default function CourseDetailPage() {
               <div className="ml-2 text-neutral-400 text-sm">No assignments yet.</div>
             )}
 
-            
+
           </div>
         ))
       ) : (
@@ -259,7 +301,7 @@ export default function CourseDetailPage() {
 
       {/* Tests */}
       <div className="mt-8">
-        <div className="font-bold mb-2 text-lg">Tests:</div>
+        <div className="font-bold mb-2 text-lg">Tests: </div>
         {course.tests.length ? (
           <ul className="list-disc list-inside ml-4">
             {course.tests.map((test) => (
