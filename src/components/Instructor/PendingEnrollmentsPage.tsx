@@ -50,7 +50,7 @@ export default function PendingEnrollmentsPage() {
   if (error) return <div className="text-red-600 dark:text-red-400 pt-10 text-center">{error}</div>;
 
   return (
-    <div className="max-w-4xl mx-auto my-10 px-6 py-8 bg-white dark:bg-zinc-900 rounded-2xl shadow-md dark:shadow dark:border dark:border-zinc-700">
+    <div className=" w-full mx-8  px-6 py-8 bg-blue-50 dark:bg-zinc-900 rounded-2xl shadow-md dark:shadow dark:border dark:border-zinc-700">
       <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-gray-100">Pending Enrollment Requests</h2>
       {msg && <div className="mb-4 text-green-700 dark:text-green-400">{msg}</div>}
       {requests.length === 0 ? (

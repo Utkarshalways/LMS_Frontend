@@ -6,8 +6,8 @@ import { cn } from "../../lib/utils";
 import { IconBrandGoogle } from "@tabler/icons-react";
 import signuplogo from "../../assets/flat_vector_illustration_for_a_sign_up_page-_diverse_students_and_professionals_sitting_and_collabo_7s4p1w1ubsovecmelwrs_1.png"
 import { API_BASE_URL, GOOGLE_CLIENT_ID } from "../../config";
+import { Link } from "react-router-dom";
 
-// Add this for typing
 declare global {
   interface Window {
     google?: any;
@@ -136,6 +136,13 @@ export default function SignupForm() {
               Sign up &rarr;
               <BottomGradient />
             </button>
+
+             <Link
+              to="/login"
+              className=" mt-4  text-blue-600 rounded transition font-medium text-center"
+            >
+              ← Back to login
+            </Link>
 
             <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 

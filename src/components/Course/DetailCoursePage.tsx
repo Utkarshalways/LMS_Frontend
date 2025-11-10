@@ -176,7 +176,7 @@ export default function CourseDetailPage() {
       {course.modules.length ? (
         course.modules.map((mod) => (
           <div key={mod.moduleId} className="bg-blue-50 shadow-sm rounded-lg p-6 my-6 dark:bg-blue-950">
-            <div className="font-bold text-lg mb-2">Module {mod.title && `: ${mod.title}`}</div>
+            <div className="font-bold text-lg mb-1">Module {mod.title && `: ${mod.title}`}</div>
             {mod.description && (
               <div className="text-gray-700 mb-4 dark:text-neutral-300">{mod.description}</div>
             )}
@@ -184,12 +184,12 @@ export default function CourseDetailPage() {
 
             {/* Content Items section */}
             {mod.contentItems && mod.contentItems.length > 0 ? (
-              <div className="mb-6">
-                <div className="font-bold mb-3">Content: { }</div>
-                <ul className="ml-4 space-y-2">
+              <div className="mb-8">
+                <div className="font-bold">Content:</div>
+                <ul className=" space-y-2">
                   {mod.contentItems.map((ci: ContentItem) => (
                     <li key={ci.contentItemId} className="py-2">
-                      <div className="font-light text-shadow-rose-950"> <a href={ci.content}>{ci.title}</a> </div>
+                      <div className="font-light text-shadow-rose-950 text-blue-400 underline"> <a target="_blank" href={ci.content}>{ci.title}</a> </div>
 
                     </li>
                   ))}
@@ -206,7 +206,7 @@ export default function CourseDetailPage() {
                 <div className="font-bold mb-3">Assignments:</div>
                 {mod.assignments.map((assign) => {
                   const submission = submissions[assign.assignmentId];
-                  console.log(submission);
+                  // console.log(submission);
                   const isEditable = !submission || submission.grade === null;
 
 
@@ -266,7 +266,7 @@ export default function CourseDetailPage() {
                           </form>
 
                         ) : (
-                          <div className="bg-gray-50 border mt-2 p-3 rounded">
+                          <div className="bg-gray-50 border mt-2 p-3 rounded dark:bg-transparent dark:text-white">
                             <div className="mb-1">
                               <span className="font-bold">Your submission: </span>
                               <span className="block pt-1 text-gray-700">{submission?.content}</span>
@@ -277,8 +277,8 @@ export default function CourseDetailPage() {
                               </div>
                             )}
                             {submission?.feedback && (
-                              <div className="text-gray-800 mt-2 text-sm">
-                                <span className="font-semibold">Feedback:</span> {submission.feedback}
+                              <div className="text-gray-800 mt-2 text-sm dark:text-gray-200">
+                                <span className="font-semibold dark:text-white">Feedback:</span> {submission.feedback}
                               </div>
                             )}
                           </div>

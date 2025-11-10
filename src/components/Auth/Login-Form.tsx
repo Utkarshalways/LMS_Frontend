@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { API_BASE_URL, GOOGLE_CLIENT_ID } from "../../config";
 import loginlogo from "../../assets/flat_vector_illustration_for_a_login_page-_friendly_diverse_learners_and_professionals_with_a_lapto_rda5pp1bh1dqqnprztqx_1.png";
 import { Input } from "../ui/input";
+import { Link } from "react-router-dom";
 
 // GoogleLoginDto type for clarity
 type GoogleLoginDto = { idToken: string };
@@ -171,6 +172,12 @@ export default function LoginForm() {
             >
               {loading ? "Signing in...." : "Sign in →"}
             </button>
+            <Link
+              to="/register"
+              className=" mt-4  text-blue-600 rounded transition font-medium text-center"
+            >
+              ← Back to Sign Up
+            </Link>
           </form>
           {/* Google Sign-In Button */}
           <div className="flex justify-center mb-4">
@@ -178,11 +185,11 @@ export default function LoginForm() {
           </div>
         </div>
 
-        
-      <div className="w-1/2 border-r rounded-l-4xl overflow-hidden bg-black">
-        <img src={loginlogo} alt="" className="w-full max-h-full" />
-      </div>
-        
+
+        <div className="w-1/2 border-r rounded-l-4xl overflow-hidden bg-black">
+          <img src={loginlogo} alt="" className="w-full max-h-full" />
+        </div>
+
       </div>
     </div>
   );

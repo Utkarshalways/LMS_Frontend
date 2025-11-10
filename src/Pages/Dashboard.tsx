@@ -9,6 +9,7 @@ import { Button } from "../components/ui/button";
 import { HoverEffect } from "../components/ui/card-hover-effect";
 import { useAuth } from "../context/AuthContext";
 import { motion } from "motion/react";
+import { useDebounce } from "../components/hook/useDebounce";
 
 
 interface CourseProgressDto {
@@ -36,9 +37,11 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionMsg, setActionMsg] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  // const [searchTerm, setSearchTerm] = useState("");
   const [progressList, setProgressList] = useState<CourseProgressDto[]>([]);
   const [username, setUsername] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState("");
+const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const navigate = useNavigate();
   const auth = useAuth();
 
@@ -64,7 +67,7 @@ export default function Dashboard() {
     .then(enrollRes => {
         setUserEnrollments(enrollRes.data);
         return api.get("/api/courses/filtered", {
-          params: { search: searchTerm },
+          params: { search: debouncedSearchTerm },
           headers: { Authorization: `Bearer ${token}` }
         });
       })
@@ -78,7 +81,7 @@ export default function Dashboard() {
   // console.log("this is my auth",auth);
   setUsername(auth.user?.username || "");
       
-    }, [navigate, searchTerm, actionMsg, auth.user?.username]);
+    }, [navigate, debouncedSearchTerm, actionMsg, auth.user?.username]);
     
     
     useEffect(() => {
@@ -210,7 +213,7 @@ if(error){
                 key={course.courseId}
                 className='bg-white shadow rounded-2xl p-4 hover:ring-2 m-4 hover:ring-blue-400 transition dark:bg-black flex  justify-center flex-col items-center'
               >
-                <Link to={`/courses/${course.courseId}`} className='block w-full' style={{ textDecoration: 'none', color: 'inherit' }}>
+                <Link to={"/dashboard"} className='block w-full' style={{ textDecoration: 'none', color: 'inherit' }}>
                   <CourseCard course={course} />
                 </Link>
               {/* Enrollment Logic: Same as original, but now in vertical layout */}

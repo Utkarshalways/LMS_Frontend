@@ -29,11 +29,12 @@ const instructorNavItems = [
   { name: "Pending Enrollments", path: "/instructor/pending-enrollments", logo: FaClipboard },
   { name: "Pending reviews", path: "/courses/:courseId/assignments/review", logo: FaClipboard },
   { name: "New Courses", path: "/courses/new", logo: IoIosAddCircle },
+  { name: "Courses", path: "/courses", logo: FaBook },
+  // {name: "Courses Management", path: "/courses/:courseId/manage", logo: FaBook}
   // ...other instructor routes
 ];
 
 const adminNavItems = [
-  { name: "Courses", path: "/courses", logo: FaBook },
   { name: "Admin Panel", path: "/admin", logo: FaCog },
   { name: "User Management", path: "/admin/users", logo: FaUserCircle },
   // ...other admin routes

@@ -36,7 +36,7 @@ const AllTests = () => {
 
 
     return (
-        <div className="flex justify-center items-center w-full min-h-3/4 bg-red-300">
+        <div className="flex justify-center items-center w-full mx-8 min-h-3/4 bg-green-200 rounded">
 
         <div className="w-1/2 mx-auto p-8 bg-white rounded shadow">
             <h2 className="text-2xl font-bold mb-4">All Tests</h2>

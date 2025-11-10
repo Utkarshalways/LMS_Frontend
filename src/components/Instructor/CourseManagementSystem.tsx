@@ -20,6 +20,9 @@ export default function CourseManagementPage() {
   const userStr = localStorage.getItem("user");
   const username = userStr ? JSON.parse(userStr).username : null;
 
+
+  // console.log(username);
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -34,7 +37,7 @@ export default function CourseManagementPage() {
         setCourse(courseData);
 
         // 2. Only allow if createdBy == current user
-        if (username && courseData.createdBy === username) {
+        if (username == "admin" || username && courseData.createdBy === username) {
           setAllowed(true);
           setEditForm({
             title: courseData.title,

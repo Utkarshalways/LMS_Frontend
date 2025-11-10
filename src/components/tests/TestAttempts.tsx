@@ -85,7 +85,7 @@ const TestAttempts: React.FC = () => {
         </table>
       )}
       <div className="mt-8 text-center">
-        <Link to="/getalltests" className="text-blue-600 underline">
+        <Link to="/getalltest" className="text-blue-600 underline">
           Back to All Tests
         </Link>
       </div>
