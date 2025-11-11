@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "../../lib/utils";
 import { AnimatePresence, motion } from "motion/react";
 
 import { useState } from "react";
@@ -18,7 +18,10 @@ export const HoverEffect = ({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 md:grid-cols-2  lg:grid-cols-3  py-5",
+         `grid gap-4
+    ${items.length === 1 ? "grid-cols-1" : ""}
+    ${items.length === 2 ? "grid-cols-2" : ""}
+    ${items.length >= 3 ? "grid-cols-3" : ""}`,
         className
       )}
     >
@@ -67,7 +70,7 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "rounded-2xl h-full w-full overflow-hidden bg-white border-transparent dark:border-white/[0.2] group-hover:border-slate-700 relative z-20 dark:bg-black",
+        "rounded-2xl h-full w-full flex-1 overflow-hidden bg-white border-transparent dark:border-white/[0.2] group-hover:border-slate-700 relative z-20 dark:bg-black",
         className
       )}
     >

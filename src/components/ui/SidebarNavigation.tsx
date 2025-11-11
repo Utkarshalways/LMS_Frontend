@@ -31,13 +31,13 @@ const instructorNavItems = [
   { name: "New Courses", path: "/courses/new", logo: IoIosAddCircle },
   { name: "Courses", path: "/courses", logo: FaBook },
   // {name: "Courses Management", path: "/courses/:courseId/manage", logo: FaBook}
-  // ...other instructor routes
+
 ];
 
 const adminNavItems = [
   { name: "Admin Panel", path: "/admin", logo: FaCog },
   { name: "User Management", path: "/admin/users", logo: FaUserCircle },
-  // ...other admin routes
+
 ];
 
 

@@ -10,7 +10,7 @@ interface CourseProgressDto {
   lastProgressTime: string;
   currentModuleId?: number;
   currentModuleName: string;
-  percentComplete?: number;
+  percentComplete: number;
   moduleProgress: Array<any>;
 }
 
@@ -31,9 +31,9 @@ export const ProgressBar = ({ percent = 0 }) => (
 const CourseCard: React.FC<CourseCardProps> = ({ course, progress }) => {
   const { title, description, createdBy, createdAt, modules } = course;
   return (
-    <div className='w-full bg-white dark:bg-zinc-900 cursor-pointer flex flex-col justify-start h-full p-4 rounded dark:border-none border border-green-100'>
+    <div className='flex-1 bg-white dark:bg-zinc-900 cursor-pointer flex flex-col justify-start h-full p-4 rounded dark:border-none border border-green-100'>
       <div className='text-xl font-semibold mb-1 text-gray-900 dark:text-gray-50'>{title}</div>
-      <div className='mt-1 text-gray-600 dark:text-gray-300'>{description}</div>
+      <div className='mt-1 text-gray-600 dark:text-gray-300 line-clamp-2'>{description}</div>
       <div className='text-sm text-neutral-400 dark:text-neutral-400 mt-1 flex justify-between'>
         <span>
           Created by: <span className='font-bold text-gray-800 dark:text-gray-200'>{createdBy}</span>

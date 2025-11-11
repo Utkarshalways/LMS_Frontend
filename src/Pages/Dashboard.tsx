@@ -6,7 +6,7 @@ import { API_BASE_URL } from "../config";
 import type { Course } from "../types/course";
 import CourseCard from "../components/ui/CourseCard";
 import { Button } from "../components/ui/button";
-import { HoverEffect } from "../components/ui/card-hover-effect";
+import { HoverEffect } from "../components/ui/CardHoverEffect";
 import { useAuth } from "../context/AuthContext";
 import { motion } from "motion/react";
 import { useDebounce } from "../components/hook/useDebounce";
